@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beranda — JatahKu</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="beranda">
+  <!-- Header + menu hamburger (menu hanya tampil di layar kecil) -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="beranda.html" class="header__logo">JatahKu</a>
+      <button type="button" class="header__toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Buka menu">
+        <span class="header__toggle-bar"></span>
+        <span class="header__toggle-bar"></span>
+        <span class="header__toggle-bar"></span>
+      </button>
+    </div>
+
+    <nav id="main-nav" class="nav" aria-label="Menu utama">
+      <ul class="nav__list">
+        <li><a href="beranda.html" class="nav__link nav__link--active" aria-current="page">Beranda</a></li>
+        <li><a href="riwayat.html" class="nav__link">Riwayat Pengeluaran</a></li>
+        <li><a href="catat.html" class="nav__link">Catat Pengeluaran</a></li>
+        <li><a href="atur-limit.html" class="nav__link">Atur Limit</a></li>
+        <li><a href="profile.html" class="nav__link">Profil</a></li>
+        <li><button type="button" class="nav__link nav__link--button" data-action="logout">Logout</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- User bar: nama pengguna + Logout -->
+  <div class="userbar">
+    <div class="container userbar__inner">
+      <a href="profile.html" class="userbar__profile">
+        <svg class="userbar__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
+        </svg>
+        <span class="userbar__name" data-user-name>User</span>
+      </a>
+      <button type="button" class="userbar__logout" data-action="logout">
+        <svg class="userbar__logout-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h7v2H5v14h7v2zm11-4l-1.375-1.45l2.55-2.55H9v-2h8.175l-2.55-2.55L16 7l5 5z"/>
+        </svg>
+        <span>Logout</span>
+      </button>
+    </div>
+  </div>
+
+  <main>
+    <!-- Ringkasan saldo -->
+    <section class="container hero hero--dashboard" aria-labelledby="hero-title">
+      <div class="hero__content">
+        <h1 id="hero-title" class="hero__title">Atur Keuanganmu dengan Mudah</h1>
+        <p class="hero__subtitle">Kelola jatah bulanan, catat pengeluaran, dan pantau sisa uangmu dalam satu tempat.</p>
+        <a href="catat.html" class="btn btn--primary btn--lg hero__cta">Mulai Sekarang</a>
+      </div>
+
+      <div class="hero__panel">
+        <div class="hero__panel-body">
+          <p class="hero__label">Sisa Saldo</p>
+          <p class="hero__value" data-summary="remaining">Rp0</p>
+          <p class="hero__allowance" data-summary="allowance">Jatah bulan ini</p>
+          <hr class="hero__divider">
+          <p class="hero__label hero__label--small">Pengeluaran Bulan Ini</p>
+          <p class="hero__spent" data-summary="spent">Rp0</p>
+        </div>
+        <a href="catat.html" class="btn btn--primary btn--lg btn--block hero__panel-cta hero__panel-cta--primary">Catat Pengeluaran</a>
+      </div>
+    </section>
+
+    <!-- Fitur Unggulan (kartu bisa diklik) -->
+    <section class="container features" aria-labelledby="features-title">
+      <h2 id="features-title" class="features__title">Fitur Unggulan JatahKu</h2>
+      <div class="features__grid">
+        <a href="atur-limit.html" class="feature-card">
+          <h3 class="feature-card__title">Atur Jatah Bulanan</h3>
+          <p class="feature-card__text">Tentukan batas pengeluaran bulanan sesuai kebutuhanmu.</p>
+        </a>
+        <a href="catat.html" class="feature-card">
+          <h3 class="feature-card__title">Catat Pengeluaran</h3>
+          <p class="feature-card__text">Catat setiap transaksi agar pengeluaranmu lebih terpantau.</p>
+        </a>
+        <a href="riwayat.html" class="feature-card">
+          <h3 class="feature-card__title">Pantau Riwayat Pengeluaran</h3>
+          <p class="feature-card__text">Lihat catatan transaksi untuk mengetahui ke mana uangmu digunakan.</p>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/main.js" defer></script>
+</body>
+</html>

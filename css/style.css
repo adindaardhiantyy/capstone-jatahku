@@ -11,7 +11,7 @@
       - Transaction Card
       - Summary Card
       - Confirmation Card + Modal
-   7. Halaman Home
+   7. Halaman Home & Beranda
    8. Halaman Login & Register (+ tombol Back)
    9. Utilitas
    Responsif: >= 768px (tablet) dan >= 1200px (desktop)
@@ -357,9 +357,77 @@ a {
   background-color: var(--color-bg-subtle);
 }
 
+.nav__link--button {
+  width: 100%;
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-feedback-warning-text);
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
 .nav__link--active {
   color: var(--color-action-primary);
   background-color: var(--color-blue-50);
+}
+
+/* User bar di bawah header (frame "01 - Beranda JatahKu") */
+.userbar {
+  background-color: var(--color-border-default);
+}
+
+.userbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-md);
+  min-height: 56px;
+}
+
+.userbar__profile,
+.userbar__logout {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+  padding: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  background: none;
+  border: none;
+}
+
+.userbar__logout {
+  flex-shrink: 0;
+  gap: var(--space-8);
+  cursor: pointer;
+}
+
+.userbar__profile:hover .userbar__name,
+.userbar__logout:hover span {
+  text-decoration: underline;
+}
+
+.userbar__icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+}
+
+.userbar__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userbar__logout-icon {
+  width: 28px;
+  height: 28px;
 }
 
 /* 6a. BUTTON
@@ -657,7 +725,7 @@ a.transaction-card:hover {
   width: 100%;
 }
 
-/* 7. HALAMAN HOME (index.html) — ukuran mengikuti frame Figma "Home Page" */
+/* 7. HALAMAN HOME & BERANDA — ukuran mengikuti frame Figma "Home Page" dan "01 - Beranda JatahKu" */
 .home-topbar {
   display: flex;
   justify-content: flex-end;
@@ -795,6 +863,35 @@ a.transaction-card:hover {
   font-size: var(--font-size-sm);
   line-height: 1.2;
   color: var(--color-text-secondary);
+}
+
+.hero--dashboard {
+  padding-top: var(--space-32);
+}
+
+.hero__panel-cta--primary {
+  background-color: var(--color-action-primary);
+}
+
+.hero__panel-cta--primary:hover {
+  background-color: var(--color-action-primary-hover);
+}
+
+.hero__allowance a {
+  font-weight: var(--font-weight-semibold);
+}
+
+a.feature-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+a.feature-card:hover {
+  border-color: var(--color-border-focus);
+  box-shadow: var(--shadow-card);
 }
 
 /* 8. HALAMAN LOGIN & REGISTER — ukuran mengikuti frame Figma "Login Page" dan "Error Page" */
@@ -1142,21 +1239,37 @@ a.transaction-card:hover {
     display: none;
   }
 
+  /* Di Figma (desktop) tidak ada menu navigasi; navigasi lewat kartu & tombol */
   .nav {
-    position: static;
-    padding: 0;
-    background: transparent;
-    transform: none;
-    visibility: visible;
+    display: none;
   }
 
-  .nav__list {
-    flex-direction: row;
-    align-items: center;
+  .userbar__inner {
+    min-height: 83px;
   }
 
-  .nav__link {
-    padding: var(--padding-sm) var(--space-12);
+  .userbar__profile {
+    gap: 28px;
+    margin-left: calc(-1 * var(--space-16));
+  }
+
+  .userbar__profile,
+  .userbar__logout {
+    font-size: 36px;
+  }
+
+  .userbar__icon {
+    width: 80px;
+    height: 80px;
+  }
+
+  .userbar__logout {
+    gap: 15px;
+  }
+
+  .userbar__logout-icon {
+    width: 50px;
+    height: 50px;
   }
 
   .confirm-card__actions {
@@ -1205,6 +1318,10 @@ a.transaction-card:hover {
 
   .features__grid {
     grid-template-columns: repeat(3, minmax(0, 360px));
+  }
+
+  .hero--dashboard {
+    padding-top: 71px;
   }
 
   /* Di Figma, kartu Register dimulai sejajar tombol Back */

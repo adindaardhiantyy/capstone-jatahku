@@ -15,6 +15,7 @@ const JatahKuStore = (function () {
     session: 'jatahku_session',
     transactions: 'jatahku_transactions',
     limits: 'jatahku_limits',
+    demoSeeded: 'jatahku_demo_seeded',
   };
 
   /* Akun demo supaya prototipe bisa langsung dicoba tanpa daftar.
@@ -213,6 +214,32 @@ const JatahKuStore = (function () {
     };
   }
 
+  /* ---------- Data contoh untuk akun demo ---------- */
+  /* Dipanggil saat akun demo dipakai, supaya Beranda dan Riwayat langsung berisi */
+  function prepareDemoData() {
+    const user = getCurrentUser();
+    if (!user || user.id !== DEMO_USER.id || read(KEYS.demoSeeded, false)) return;
+
+    const month = currentMonth();
+    setLimit(month, 2500000);
+
+    const samples = [
+      { name: 'Makan dan Minum', amount: 25000, category: 'Makanan', day: '01' },
+      { name: 'Transportasi', amount: 15000, category: 'Transportasi', day: '02' },
+      { name: 'Belanja Bulanan', amount: 50000, category: 'Belanja', day: '03' },
+    ];
+    samples.forEach((item) => {
+      addTransaction({
+        name: item.name,
+        amount: item.amount,
+        category: item.category,
+        date: `${month}-${item.day}`,
+      });
+    });
+
+    write(KEYS.demoSeeded, true);
+  }
+
   /* ---------- Format tampilan ---------- */
   /* 25000 -> "Rp25.000" */
   function formatRupiah(value) {
@@ -245,6 +272,7 @@ const JatahKuStore = (function () {
     getLimit,
     setLimit,
     getMonthlySummary,
+    prepareDemoData,
     formatRupiah,
     formatDate,
   };

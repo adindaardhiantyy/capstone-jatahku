@@ -208,6 +208,46 @@
     form.addEventListener('input', clearErrors);
   }
 
+  /* ---------- Bagian yang dipakai semua halaman setelah login ---------- */
+  const PROTECTED_PAGES = ['beranda', 'riwayat', 'catat', 'detail', 'edit', 'atur-limit', 'profile'];
+
+  // Tampilkan nama pengguna di elemen yang punya atribut data-user-name
+  function fillUserName(user) {
+    document.querySelectorAll('[data-user-name]').forEach((element) => {
+      element.textContent = user.name;
+    });
+  }
+
+  // Semua tombol dengan data-action="logout"
+  function initLogoutButtons() {
+    document.querySelectorAll('[data-action="logout"]').forEach((button) => {
+      button.addEventListener('click', () => {
+        JatahKuStore.logout();
+        window.location.href = '../index.html';
+      });
+    });
+  }
+
+  /* ---------- Halaman Beranda ---------- */
+  function initBerandaPage() {
+    const summary = JatahKuStore.getMonthlySummary();
+    const remaining = document.querySelector('[data-summary="remaining"]');
+    const spent = document.querySelector('[data-summary="spent"]');
+    const allowance = document.querySelector('[data-summary="allowance"]');
+
+    remaining.textContent = JatahKuStore.formatRupiah(summary.remaining);
+    spent.textContent = JatahKuStore.formatRupiah(summary.total);
+
+    // Sisa saldo minus = pengeluaran sudah melewati jatah
+    remaining.classList.toggle('text-warning', summary.remaining < 0);
+
+    if (summary.limit > 0) {
+      allowance.textContent = `Jatah bulan ini: ${JatahKuStore.formatRupiah(summary.limit)}`;
+    } else {
+      allowance.innerHTML = 'Jatah bulan ini belum diatur. <a href="atur-limit.html">Atur sekarang</a>';
+    }
+  }
+
   /* ---------- Jalankan sesuai halaman ---------- */
   document.addEventListener('DOMContentLoaded', () => {
     initNavToggle();
@@ -215,5 +255,20 @@
     const page = document.body.dataset.page;
     if (page === 'login') initLoginPage();
     if (page === 'register') initRegisterPage();
+
+    if (PROTECTED_PAGES.includes(page)) {
+      // Halaman ini hanya untuk pengguna yang sudah login
+      const user = JatahKuStore.getCurrentUser();
+      if (!user) {
+        window.location.replace('login.html');
+        return;
+      }
+
+      JatahKuStore.prepareDemoData();
+      fillUserName(user);
+      initLogoutButtons();
+
+      if (page === 'beranda') initBerandaPage();
+    }
   });
 })();
