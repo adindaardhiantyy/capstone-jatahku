@@ -11,11 +11,13 @@
       - Transaction Card
       - Summary Card
       - Confirmation Card + Modal
-   7. Utilitas
+   7. Halaman Home
+   8. Utilitas
+   Responsif: >= 768px (tablet) dan >= 1200px (desktop)
    ========================================================= */
 
-/* 1. FONT — PRD belum menyebut font; ganti kalau di Figma bukan Inter */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+/* 1. FONT — Inter, sesuai Figma */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 
 /* 2. DESIGN TOKENS */
 :root {
@@ -141,8 +143,8 @@
   --font-weight-bold: 700;
   --line-height-base: 1.5;
 
-  --container-max: 1120px;
-  --header-height: 64px;
+  --container-max: 1440px;
+  --header-height: 64px; /* 88px di layar >= 768px (lihat bagian RESPONSIF) */
   --control-height: 40px;
 
   --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06);
@@ -294,7 +296,6 @@ a {
   top: 0;
   z-index: 50;
   background-color: var(--color-bg-surface);
-  border-bottom: 1px solid var(--color-border-default);
 }
 
 .header__inner {
@@ -306,7 +307,7 @@ a {
 }
 
 .header__logo {
-  font-size: var(--font-size-lg);
+  font-size: 22px;
   font-weight: var(--font-weight-bold);
   color: var(--color-action-primary);
   text-decoration: none;
@@ -465,6 +466,12 @@ a {
 
 .btn--block {
   width: 100%;
+}
+
+.btn--lg {
+  min-height: 48px;
+  padding-inline: var(--padding-lg);
+  font-size: var(--font-size-md);
 }
 
 /* 6b. FORM INPUT GROUP
@@ -681,7 +688,147 @@ a.transaction-card:hover {
   width: 100%;
 }
 
-/* 7. UTILITAS */
+/* 7. HALAMAN HOME (index.html) — ukuran mengikuti frame Figma "Home Page" */
+.home-topbar {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 14px;
+}
+
+.home-topbar__login {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.home-topbar__login:hover {
+  color: var(--color-action-primary);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--gap-section);
+  padding-top: var(--space-32);
+}
+
+.hero__title {
+  font-size: 28px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  color: var(--color-text-primary);
+}
+
+.hero__subtitle {
+  max-width: 400px;
+  margin-top: var(--space-12);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  color: var(--color-text-secondary);
+}
+
+.hero__cta {
+  min-width: 180px;
+  margin-top: var(--space-24);
+}
+
+.hero__panel {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.hero__panel-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.hero__label {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-placeholder);
+}
+
+.hero__value {
+  margin-top: var(--space-16);
+  font-weight: var(--font-weight-medium);
+}
+
+.hero__allowance {
+  margin-top: 36px;
+  font-weight: var(--font-weight-medium);
+}
+
+.hero__divider {
+  height: 1px;
+  margin-block: 20px 14px;
+  background-color: var(--color-border-default);
+  border: 0;
+}
+
+.hero__label--small {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+}
+
+.hero__spent {
+  margin-top: 28px;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-feedback-warning-text);
+}
+
+.hero__panel-cta {
+  min-height: 52px;
+  margin-top: var(--space-40);
+  background-color: var(--color-blue-700);
+}
+
+.hero__panel-cta:hover {
+  background-color: var(--color-blue-800);
+}
+
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-lg);
+  padding-block: var(--space-64);
+}
+
+.features__title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+}
+
+.features__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 30px;
+}
+
+.feature-card {
+  padding: var(--padding-lg);
+  background-color: var(--color-bg-surface);
+  border-radius: var(--radius-card);
+}
+
+.feature-card__title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+}
+
+.feature-card__text {
+  max-width: 300px;
+  margin-top: var(--space-16);
+  font-size: var(--font-size-sm);
+  line-height: 1.2;
+  color: var(--color-text-secondary);
+}
+
+/* 8. UTILITAS */
 .text-secondary {
   color: var(--color-text-secondary);
 }
@@ -712,8 +859,28 @@ a.transaction-card:hover {
 
 /* RESPONSIF — tablet & desktop (>= 768px) */
 @media (min-width: 768px) {
+  :root {
+    --header-height: 88px;
+  }
+
   .container {
     padding-inline: var(--padding-lg);
+  }
+
+  .header__logo {
+    font-size: 28px;
+  }
+
+  .home-topbar__login {
+    font-size: 36px;
+  }
+
+  .features__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .feature-card {
+    min-height: 180px;
   }
 
   .grid--2 {
@@ -752,6 +919,45 @@ a.transaction-card:hover {
 
   .confirm-card__actions .btn {
     width: auto;
+  }
+}
+
+/* RESPONSIF — desktop lebar (>= 1200px), mengikuti frame Figma 1440px */
+@media (min-width: 1200px) {
+  .container {
+    padding-inline: var(--space-80);
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr) 560px;
+    gap: 0;
+    padding-top: 96px;
+    padding-right: 100px; /* panel kanan berakhir di x=1340 seperti di Figma */
+  }
+
+  .hero__title {
+    font-size: 36px;
+  }
+
+  .hero__panel {
+    padding-top: 30px;
+  }
+
+  .hero__panel-body {
+    padding-left: var(--space-40);
+    max-width: 520px;
+  }
+
+  .hero__panel-cta {
+    margin-top: 76px;
+  }
+
+  .features {
+    padding-top: 73px;
+  }
+
+  .features__grid {
+    grid-template-columns: repeat(3, minmax(0, 360px));
   }
 }
 
