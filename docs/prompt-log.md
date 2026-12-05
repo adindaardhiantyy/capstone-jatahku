@@ -30,3 +30,12 @@
   - "Jatah bulan ini" ditambah nominal jatahnya supaya informatif.
   - Figma tidak punya versi mobile, jadi menu hamburger dirancang sendiri dengan warna dan font yang sama.
   - Akun demo diberi 3 pengeluaran contoh supaya Beranda tidak kosong saat dicoba.
+
+  ## 6. Catat + Riwayat Pengeluaran (pages/catat.html, pages/riwayat.html)
+- Tool: Claude + Figma
+- Prompt: "Buatkan halaman Catat Pengeluaran dan Riwayat Pengeluaran dari Figma. Form Catat divalidasi dan disimpan ke localStorage, Riwayat menampilkan daftar dan ringkasan dari data, dan kolom pencarian bisa menyaring daftar."
+- Perbaikan manual:
+  - Kolom tanggal otomatis terisi tanggal hari ini (date picker bawaan browser tidak bisa menampilkan teks "Pilih tanggal").
+  - Ditambah pesan error per kolom berwarna amber, karena di Figma belum ada state error untuk form ini.
+  - Di frame Riwayat ada kotak putih nyasar di belakang daftar transaksi, tidak ikut dibuat.
+  - Kartu transaksi ditambah nama kategori di sebelah tanggal, dan pencarian bisa mencari nama atau kategori.

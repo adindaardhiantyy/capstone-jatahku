@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catat Pengeluaran — JatahKu</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="catat">
+  <!-- Header + menu hamburger (menu hanya tampil di layar kecil) -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="beranda.html" class="header__logo">JatahKu</a>
+      <button type="button" class="header__toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Buka menu">
+        <span class="header__toggle-bar"></span>
+        <span class="header__toggle-bar"></span>
+        <span class="header__toggle-bar"></span>
+      </button>
+    </div>
+
+    <nav id="main-nav" class="nav" aria-label="Menu utama">
+      <ul class="nav__list">
+        <li><a href="beranda.html" class="nav__link">Beranda</a></li>
+        <li><a href="riwayat.html" class="nav__link">Riwayat Pengeluaran</a></li>
+        <li><a href="catat.html" class="nav__link nav__link--active" aria-current="page">Catat Pengeluaran</a></li>
+        <li><a href="atur-limit.html" class="nav__link">Atur Limit</a></li>
+        <li><a href="profile.html" class="nav__link">Profil</a></li>
+        <li><button type="button" class="nav__link nav__link--button" data-action="logout">Logout</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <h1 class="page-head__title">Catat Pengeluaran</h1>
+      <a href="beranda.html" class="back-link back-link--wide">← Back</a>
+    </div>
+
+    <section class="form-card" aria-labelledby="form-title">
+      <h2 id="form-title" class="form-card__title">Detail Pengeluaran</h2>
+
+      <form id="expense-form" class="form" novalidate>
+        <div class="form-group">
+          <label for="expense-name" class="form-group__label">Nama Pengeluaran</label>
+          <input id="expense-name" aria-describedby="expense-name-error" name="name" type="text" class="form-group__input" placeholder="Contoh: Makan siang" maxlength="60">
+          <p class="form-group__error" id="expense-name-error">Nama pengeluaran wajib diisi</p>
+        </div>
+
+        <div class="form-group">
+          <label for="expense-amount" class="form-group__label">Jumlah Pengeluaran</label>
+          <input id="expense-amount" aria-describedby="expense-amount-error" name="amount" type="number" class="form-group__input" placeholder="Contoh: 25000" min="1" step="1" inputmode="numeric">
+          <p class="form-group__error" id="expense-amount-error">Jumlah pengeluaran harus lebih dari 0</p>
+        </div>
+
+        <div class="form-group">
+          <label for="expense-category" class="form-group__label">Kategori Pengeluaran</label>
+          <select id="expense-category" aria-describedby="expense-category-error" name="category" class="form-group__input" required>
+            <option value="" disabled selected>Pilih kategori</option>
+            <option value="Makanan">Makanan</option>
+            <option value="Transportasi">Transportasi</option>
+            <option value="Belanja">Belanja</option>
+            <option value="Hiburan">Hiburan</option>
+            <option value="Tagihan">Tagihan</option>
+            <option value="Kesehatan">Kesehatan</option>
+            <option value="Pendidikan">Pendidikan</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+          <p class="form-group__error" id="expense-category-error">Pilih kategori pengeluaran</p>
+        </div>
+
+        <div class="form-group">
+          <label for="expense-date" class="form-group__label">Tanggal Pengeluaran</label>
+          <input id="expense-date" aria-describedby="expense-date-error" name="date" type="date" class="form-group__input">
+          <p class="form-group__error" id="expense-date-error">Pilih tanggal pengeluaran</p>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary btn--lg form-actions__submit">Simpan Pengeluaran</button>
+          <a href="beranda.html" class="btn btn--secondary btn--lg">Batal</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/main.js" defer></script>
+</body>
+</html>

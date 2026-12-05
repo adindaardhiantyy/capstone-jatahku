@@ -248,6 +248,172 @@
     }
   }
 
+  /* ---------- Notifikasi status (setelah simpan/hapus/ubah) ---------- */
+  const NOTICES = {
+    tersimpan: 'Pengeluaran berhasil disimpan.',
+    diperbarui: 'Perubahan pengeluaran berhasil disimpan.',
+    terhapus: 'Pengeluaran berhasil dihapus.',
+    'limit-tersimpan': 'Limit bulanan berhasil disimpan.',
+    'profil-tersimpan': 'Perubahan profil berhasil disimpan.',
+  };
+
+  // Membaca ?status=... di alamat halaman lalu menampilkan pesannya
+  function showStatusNotice() {
+    const notice = document.querySelector('[data-notice]');
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get('status');
+    if (!notice || !NOTICES[status]) return;
+
+    notice.textContent = NOTICES[status];
+    notice.hidden = false;
+
+    // Hapus ?status dari alamat supaya pesan tidak muncul lagi saat refresh
+    try {
+      params.delete('status');
+      const rest = params.toString();
+      window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : ''));
+    } catch (error) {
+      // Beberapa browser menolak ini saat file dibuka langsung (file://), tidak masalah
+    }
+  }
+
+  /* ---------- Form pengeluaran (dipakai halaman Catat dan Edit) ---------- */
+  function todayISO() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
+  }
+
+  // Menandai kolom yang salah. Mengembalikan true kalau semua isian benar.
+  function validateExpenseForm(form) {
+    const fields = form.elements;
+    const checks = [
+      [fields.name, fields.name.value.trim() !== ''],
+      [fields.amount, Number(fields.amount.value) > 0],
+      [fields.category, fields.category.value !== ''],
+      [fields.date, fields.date.value !== ''],
+    ];
+
+    let firstInvalid = null;
+    checks.forEach(([input, isValid]) => {
+      input.closest('.form-group').classList.toggle('form-group--error', !isValid);
+      if (isValid) {
+        input.removeAttribute('aria-invalid');
+      } else {
+        input.setAttribute('aria-invalid', 'true');
+        firstInvalid = firstInvalid || input;
+      }
+    });
+
+    if (firstInvalid) firstInvalid.focus();
+    return !firstInvalid;
+  }
+
+  function readExpenseForm(form) {
+    const fields = form.elements;
+    return {
+      name: fields.name.value,
+      amount: Number(fields.amount.value),
+      category: fields.category.value,
+      date: fields.date.value,
+    };
+  }
+
+  // Pesan error hilang begitu kolomnya diubah
+  function clearErrorOnInput(form) {
+    form.addEventListener('input', (event) => {
+      const group = event.target.closest('.form-group');
+      if (group) group.classList.remove('form-group--error');
+      event.target.removeAttribute('aria-invalid');
+    });
+  }
+
+  /* ---------- Halaman Catat Pengeluaran ---------- */
+  function initCatatPage() {
+    const form = document.getElementById('expense-form');
+    form.elements.date.value = todayISO();
+    clearErrorOnInput(form);
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!validateExpenseForm(form)) return;
+
+      JatahKuStore.addTransaction(readExpenseForm(form));
+      window.location.href = 'riwayat.html?status=tersimpan';
+    });
+  }
+
+  /* ---------- Halaman Riwayat Pengeluaran ---------- */
+  function createTransactionCard(item) {
+    const listItem = document.createElement('li');
+    const link = document.createElement('a');
+    link.className = 'transaction-card';
+    link.href = `detail.html?id=${encodeURIComponent(item.id)}`;
+
+    const info = document.createElement('div');
+    info.className = 'transaction-card__info';
+
+    const name = document.createElement('p');
+    name.className = 'transaction-card__name';
+    name.textContent = item.name;
+
+    const date = document.createElement('p');
+    date.className = 'transaction-card__date';
+    date.textContent = `${JatahKuStore.formatDate(item.date)} · ${item.category}`;
+
+    const amount = document.createElement('p');
+    amount.className = 'transaction-card__amount';
+    amount.textContent = JatahKuStore.formatRupiah(item.amount);
+
+    info.append(name, date);
+    link.append(info, amount);
+    listItem.append(link);
+    return listItem;
+  }
+
+  function initRiwayatPage() {
+    const list = document.getElementById('transaction-list');
+    const empty = document.getElementById('history-empty');
+    const search = document.getElementById('search-input');
+    const transactions = JatahKuStore.getTransactions();
+    const summary = JatahKuStore.getMonthlySummary();
+
+    // Ringkasan bulan ini
+    document.querySelector('[data-summary="spent"]').textContent = JatahKuStore.formatRupiah(summary.total);
+    document.querySelector('[data-summary="count"]').textContent = `${summary.count} Transaksi`;
+    document.querySelector('[data-summary="remaining"]').textContent = JatahKuStore.formatRupiah(summary.remaining);
+    document.querySelector('[data-summary="limit"]').textContent = summary.limit > 0
+      ? `Total limit bulan ini: ${JatahKuStore.formatRupiah(summary.limit)}`
+      : 'Limit bulan ini belum diatur';
+
+    // Menampilkan daftar sesuai kata kunci pencarian (nama atau kategori)
+    function render(query) {
+      const keyword = query.trim().toLowerCase();
+      const filtered = transactions.filter((item) =>
+        !keyword ||
+        item.name.toLowerCase().includes(keyword) ||
+        item.category.toLowerCase().includes(keyword)
+      );
+
+      list.replaceChildren(...filtered.map(createTransactionCard));
+      list.hidden = filtered.length === 0;
+
+      if (transactions.length === 0) {
+        empty.textContent = 'Belum ada pengeluaran. Yuk, catat pengeluaran pertamamu!';
+        empty.hidden = false;
+      } else if (filtered.length === 0) {
+        empty.textContent = `Tidak ada pengeluaran yang cocok dengan "${query.trim()}".`;
+        empty.hidden = false;
+      } else {
+        empty.hidden = true;
+      }
+    }
+
+    render('');
+    search.addEventListener('input', () => render(search.value));
+  }
+
   /* ---------- Jalankan sesuai halaman ---------- */
   document.addEventListener('DOMContentLoaded', () => {
     initNavToggle();
@@ -268,7 +434,11 @@
       fillUserName(user);
       initLogoutButtons();
 
+      showStatusNotice();
+
       if (page === 'beranda') initBerandaPage();
+      if (page === 'catat') initCatatPage();
+      if (page === 'riwayat') initRiwayatPage();
     }
   });
 })();

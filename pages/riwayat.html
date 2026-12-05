@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat Pengeluaran — JatahKu</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="riwayat">
+  <!-- Header + menu hamburger (menu hanya tampil di layar kecil) -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="beranda.html" class="header__logo">JatahKu</a>
+      <button type="button" class="header__toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Buka menu">
+        <span class="header__toggle-bar"></span>
+        <span class="header__toggle-bar"></span>
+        <span class="header__toggle-bar"></span>
+      </button>
+    </div>
+
+    <nav id="main-nav" class="nav" aria-label="Menu utama">
+      <ul class="nav__list">
+        <li><a href="beranda.html" class="nav__link">Beranda</a></li>
+        <li><a href="riwayat.html" class="nav__link nav__link--active" aria-current="page">Riwayat Pengeluaran</a></li>
+        <li><a href="catat.html" class="nav__link">Catat Pengeluaran</a></li>
+        <li><a href="atur-limit.html" class="nav__link">Atur Limit</a></li>
+        <li><a href="profile.html" class="nav__link">Profil</a></li>
+        <li><button type="button" class="nav__link nav__link--button" data-action="logout">Logout</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="page-head page-head--history">
+      <h1 class="page-head__title">Riwayat Pengeluaran</h1>
+      <a href="beranda.html" class="back-link back-link--wide">← Back</a>
+    </div>
+
+    <!-- Notifikasi setelah menyimpan/menghapus, muncul lewat main.js -->
+    <p class="alert alert--success page-notice" role="status" data-notice hidden></p>
+
+    <div class="history">
+      <section class="history__list" aria-labelledby="list-title">
+        <!-- Pencarian: menyaring daftar saat mengetik -->
+        <div class="search" role="search">
+          <label for="search-input" class="sr-only">Cari pengeluaran</label>
+          <input id="search-input" type="search" class="search__input" placeholder="Cari pengeluaran..." autocomplete="off">
+          <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+          </svg>
+        </div>
+
+        <h2 id="list-title" class="history__title">Daftar Transaksi</h2>
+        <!-- Kartu transaksi diisi oleh main.js dari data localStorage -->
+        <ul id="transaction-list" class="transaction-list"></ul>
+        <p id="history-empty" class="history__empty" hidden></p>
+
+        <div class="history__action">
+          <a href="catat.html" class="btn btn--primary btn--lg">+ Catat Pengeluaran</a>
+        </div>
+        <hr class="history__divider">
+      </section>
+
+      <aside class="history__summary" aria-label="Ringkasan bulan ini">
+        <div class="summary-card summary-card--large">
+          <p class="summary-card__label">Total Pengeluaran</p>
+          <p class="summary-card__value" data-summary="spent">Rp0</p>
+          <p class="summary-card__caption">Total transaksi bulan ini</p>
+        </div>
+        <div class="summary-card">
+          <p class="summary-card__label">Jumlah Transaksi</p>
+          <p class="summary-card__value" data-summary="count">0 Transaksi</p>
+        </div>
+        <div class="summary-card summary-card--warning">
+          <p class="summary-card__label">Sisa Saldo</p>
+          <p class="summary-card__value" data-summary="remaining">Rp0</p>
+          <p class="summary-card__caption" data-summary="limit">Total limit bulan ini</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/main.js" defer></script>
+</body>
+</html>
