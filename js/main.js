@@ -253,19 +253,24 @@
     tersimpan: 'Pengeluaran berhasil disimpan.',
     diperbarui: 'Perubahan pengeluaran berhasil disimpan.',
     terhapus: 'Pengeluaran berhasil dihapus.',
-    'limit-tersimpan': 'Limit bulanan berhasil disimpan.',
     'profil-tersimpan': 'Perubahan profil berhasil disimpan.',
   };
 
+  // Menampilkan pesan hijau di elemen yang punya atribut data-notice
+  function showNotice(text) {
+    const notice = document.querySelector('[data-notice]');
+    if (!notice) return;
+    notice.textContent = text;
+    notice.hidden = false;
+  }
+
   // Membaca ?status=... di alamat halaman lalu menampilkan pesannya
   function showStatusNotice() {
-    const notice = document.querySelector('[data-notice]');
     const params = new URLSearchParams(window.location.search);
     const status = params.get('status');
-    if (!notice || !NOTICES[status]) return;
+    if (!NOTICES[status]) return;
 
-    notice.textContent = NOTICES[status];
-    notice.hidden = false;
+    showNotice(NOTICES[status]);
 
     // Hapus ?status dari alamat supaya pesan tidak muncul lagi saat refresh
     try {
@@ -285,16 +290,9 @@
     return `${now.getFullYear()}-${month}-${day}`;
   }
 
-  // Menandai kolom yang salah. Mengembalikan true kalau semua isian benar.
-  function validateExpenseForm(form) {
-    const fields = form.elements;
-    const checks = [
-      [fields.name, fields.name.value.trim() !== ''],
-      [fields.amount, Number(fields.amount.value) > 0],
-      [fields.category, fields.category.value !== ''],
-      [fields.date, fields.date.value !== ''],
-    ];
-
+  // checks = [[input, benar/salah], ...]. Kolom yang salah diberi tanda error.
+  // Mengembalikan true kalau semua isian benar.
+  function markInvalidFields(checks) {
     let firstInvalid = null;
     checks.forEach(([input, isValid]) => {
       input.closest('.form-group').classList.toggle('form-group--error', !isValid);
@@ -308,6 +306,16 @@
 
     if (firstInvalid) firstInvalid.focus();
     return !firstInvalid;
+  }
+
+  function validateExpenseForm(form) {
+    const fields = form.elements;
+    return markInvalidFields([
+      [fields.name, fields.name.value.trim() !== ''],
+      [fields.amount, Number(fields.amount.value) > 0],
+      [fields.category, fields.category.value !== ''],
+      [fields.date, fields.date.value !== ''],
+    ]);
   }
 
   function readExpenseForm(form) {
@@ -527,6 +535,70 @@
     });
   }
 
+  /* ---------- Halaman Atur Limit ---------- */
+  // "2026-12" -> "Desember 2026"
+  function formatMonth(value) {
+    const [year, month] = value.split('-').map(Number);
+    return new Date(year, month - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+  }
+
+  function initAturLimitPage() {
+    const form = document.getElementById('limit-form');
+    const month = form.elements.month;
+    const amount = form.elements.amount;
+    const currentInfo = document.querySelector('[data-limit-current]');
+
+    // Tampilkan limit yang sudah tersimpan untuk bulan yang dipilih
+    function loadLimit() {
+      if (!month.value) {
+        currentInfo.textContent = '';
+        amount.value = '';
+        return;
+      }
+      const limit = JatahKuStore.getLimit(month.value);
+      currentInfo.textContent = limit > 0
+        ? `Limit ${formatMonth(month.value)} saat ini: ${JatahKuStore.formatRupiah(limit)}`
+        : `Limit ${formatMonth(month.value)} belum diatur`;
+      amount.value = limit > 0 ? limit : '';
+    }
+
+    month.value = JatahKuStore.currentMonth();
+    loadLimit();
+    month.addEventListener('change', loadLimit);
+    clearErrorOnInput(form);
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const isValid = markInvalidFields([
+        [month, month.value !== ''],
+        [amount, Number(amount.value) > 0],
+      ]);
+      if (!isValid) return;
+
+      JatahKuStore.setLimit(month.value, Number(amount.value));
+      loadLimit();
+      showNotice(`Limit ${formatMonth(month.value)} berhasil disimpan.`);
+    });
+  }
+
+  /* ---------- Halaman Profile ---------- */
+  function initProfilePage(user) {
+    const form = document.getElementById('profile-form');
+    const nameInput = form.elements.name;
+    nameInput.value = user.name;
+    clearErrorOnInput(form);
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const newName = nameInput.value.trim();
+      if (!markInvalidFields([[nameInput, newName !== '']])) return;
+
+      JatahKuStore.updateCurrentUserName(newName);
+      fillUserName(JatahKuStore.getCurrentUser());
+      showNotice(NOTICES['profil-tersimpan']);
+    });
+  }
+
   /* ---------- Jalankan sesuai halaman ---------- */
   document.addEventListener('DOMContentLoaded', () => {
     initNavToggle();
@@ -555,6 +627,8 @@
       if (page === 'riwayat') initRiwayatPage();
       if (page === 'detail') initDetailPage();
       if (page === 'edit') initEditPage();
+      if (page === 'atur-limit') initAturLimitPage();
+      if (page === 'profile') initProfilePage(user);
     }
   });
 })();

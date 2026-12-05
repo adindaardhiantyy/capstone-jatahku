@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atur Limit — JatahKu</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="atur-limit">
+  <!-- Header + menu hamburger (menu hanya tampil di layar kecil) -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="beranda.html" class="header__logo">JatahKu</a>
+      <button type="button" class="header__toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Buka menu">
+        <span class="header__toggle-bar"></span>
+        <span class="header__toggle-bar"></span>
+        <span class="header__toggle-bar"></span>
+      </button>
+    </div>
+
+    <nav id="main-nav" class="nav" aria-label="Menu utama">
+      <ul class="nav__list">
+        <li><a href="beranda.html" class="nav__link">Beranda</a></li>
+        <li><a href="riwayat.html" class="nav__link">Riwayat Pengeluaran</a></li>
+        <li><a href="catat.html" class="nav__link">Catat Pengeluaran</a></li>
+        <li><a href="atur-limit.html" class="nav__link nav__link--active" aria-current="page">Atur Limit</a></li>
+        <li><a href="profile.html" class="nav__link">Profil</a></li>
+        <li><button type="button" class="nav__link nav__link--button" data-action="logout">Logout</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <h1 class="page-head__title">Catat Nominal Limit</h1>
+      <a href="beranda.html" class="back-link back-link--wide">← Back</a>
+    </div>
+
+    <!-- Notifikasi setelah menyimpan, muncul lewat main.js -->
+    <p class="alert alert--success page-notice" role="status" data-notice hidden></p>
+
+    <section class="form-card form-card--limit" aria-labelledby="form-title">
+      <h2 id="form-title" class="form-card__title">Nominal Limit</h2>
+
+      <form id="limit-form" class="form form--limit" novalidate>
+        <div class="form-group">
+          <label for="limit-month" class="sr-only">Pilih Bulan</label>
+          <input id="limit-month" aria-describedby="limit-month-error" name="month" type="month" class="form-group__input">
+          <p class="form-group__error" id="limit-month-error">Pilih bulan terlebih dahulu</p>
+        </div>
+
+        <div class="form-group">
+          <label for="limit-amount" class="form-group__label">Input Limit</label>
+          <input id="limit-amount" aria-describedby="limit-amount-help limit-amount-error" name="amount" type="number" class="form-group__input" placeholder="Contoh: 2500000" min="1" step="1" inputmode="numeric">
+          <!-- Info limit yang sudah tersimpan untuk bulan terpilih -->
+          <p class="form-group__help" id="limit-amount-help" data-limit-current></p>
+          <p class="form-group__error" id="limit-amount-error">Limit harus lebih dari 0</p>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary btn--lg form-actions__submit">Simpan Limit</button>
+          <a href="beranda.html" class="btn btn--secondary btn--lg">Batal</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/main.js" defer></script>
+</body>
+</html>

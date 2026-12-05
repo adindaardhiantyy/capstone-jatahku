@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile — JatahKu</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="profile">
+  <!-- Header + menu hamburger (menu hanya tampil di layar kecil) -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="beranda.html" class="header__logo">JatahKu</a>
+      <button type="button" class="header__toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Buka menu">
+        <span class="header__toggle-bar"></span>
+        <span class="header__toggle-bar"></span>
+        <span class="header__toggle-bar"></span>
+      </button>
+    </div>
+
+    <nav id="main-nav" class="nav" aria-label="Menu utama">
+      <ul class="nav__list">
+        <li><a href="beranda.html" class="nav__link">Beranda</a></li>
+        <li><a href="riwayat.html" class="nav__link">Riwayat Pengeluaran</a></li>
+        <li><a href="catat.html" class="nav__link">Catat Pengeluaran</a></li>
+        <li><a href="atur-limit.html" class="nav__link">Atur Limit</a></li>
+        <li><a href="profile.html" class="nav__link nav__link--active" aria-current="page">Profil</a></li>
+        <li><button type="button" class="nav__link nav__link--button" data-action="logout">Logout</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="back-bar back-bar--profile">
+      <a href="beranda.html" class="back-link">← Back</a>
+    </div>
+
+    <section class="profile" aria-labelledby="profile-title">
+      <svg class="profile__avatar" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
+      </svg>
+      <p class="profile__name" data-user-name>User</p>
+      <h1 id="profile-title" class="profile__title">Profile Settings</h1>
+
+      <!-- Notifikasi setelah menyimpan, muncul lewat main.js -->
+      <p class="alert alert--success profile__notice" role="status" data-notice hidden></p>
+
+      <form id="profile-form" class="profile__form" novalidate>
+        <div class="form-group profile__field">
+          <label for="profile-name" class="sr-only">Nama User</label>
+          <input id="profile-name" aria-describedby="profile-name-help profile-name-error" name="name" type="text" class="form-group__input profile__input" placeholder="Nama User" maxlength="40" autocomplete="name">
+          <p class="form-group__help" id="profile-name-help">Nama ini juga dipakai sebagai username saat login.</p>
+          <p class="form-group__error" id="profile-name-error">Nama user wajib diisi</p>
+        </div>
+        <button type="submit" class="btn btn--primary btn--lg profile__submit">Simpan Perubahan</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/main.js" defer></script>
+</body>
+</html>

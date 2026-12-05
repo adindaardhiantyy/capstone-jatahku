@@ -47,3 +47,12 @@
   - Frame 06 - Konfirmasi Hapus dijadikan pop-up modal (bukan halaman terpisah). Modal bisa ditutup dengan tombol Batal, tombol Esc, atau klik area gelap.
   - Di halaman Edit, kolom Jumlah memakai input angka (tanpa format Rp) supaya bisa diketik, dan gaya border kolom Kategori disamakan dengan kolom lain.
   - Ditambah pesan "Pengeluaran tidak ditemukan" kalau data sudah dihapus.
+
+  ## 8. Atur Limit + Profile (pages/atur-limit.html, pages/profile.html)
+- Tool: Claude + Figma
+- Prompt: "Buatkan halaman Atur Limit dan Profile dari Figma. Limit disimpan per bulan di localStorage dan memengaruhi Sisa Saldo, nama di Profile bisa diubah."
+- Perbaikan manual:
+  - Judul di Figma "Catat  Nominal Limit" punya spasi dobel, dirapikan.
+  - "Pilih Bulan" memakai input bulan bawaan browser, otomatis terisi bulan ini, dan ditambah info limit yang sudah tersimpan.
+  - Konten halaman Profile di Figma agak geser ke kiri, di kode dibuat tepat di tengah.
+  - Ditambah teks bantuan bahwa nama user juga dipakai untuk login.
