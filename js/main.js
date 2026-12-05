@@ -116,11 +116,104 @@
     }
   }
 
+  /* ---------- Halaman Register ---------- */
+  function initRegisterPage() {
+    const form = document.getElementById('register-form');
+    if (!form) return;
+
+    // Kalau sudah login, langsung ke Beranda
+    if (JatahKuStore.getCurrentUser()) {
+      window.location.href = 'beranda.html';
+      return;
+    }
+
+    const fields = {
+      firstName: form.elements.firstName,
+      email: form.elements.email,
+      password: form.elements.password,
+      confirmPassword: form.elements.confirmPassword,
+    };
+    const agree = form.elements.agree;
+    const message = document.getElementById('register-message');
+    const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    function clearErrors() {
+      message.textContent = '';
+      message.classList.remove('is-visible');
+      Object.values(fields).forEach((input) => {
+        input.classList.remove('auth-input--error');
+        input.removeAttribute('aria-invalid');
+      });
+      agree.classList.remove('auth-check__input--error');
+    }
+
+    function showError(text, target) {
+      message.textContent = text;
+      message.classList.add('is-visible');
+
+      if (target === agree) {
+        agree.classList.add('auth-check__input--error');
+      } else {
+        target.classList.add('auth-input--error');
+        target.setAttribute('aria-invalid', 'true');
+      }
+      target.focus();
+    }
+
+    // Mengembalikan [pesan, elemen] untuk kesalahan pertama, atau null kalau semua benar
+    function validate() {
+      const name = fields.firstName.value.trim();
+      const email = fields.email.value.trim();
+      const password = fields.password.value;
+      const confirmPassword = fields.confirmPassword.value;
+
+      if (!name) return ['First Name wajib diisi', fields.firstName];
+      if (!email) return ['Email wajib diisi', fields.email];
+      if (!EMAIL_PATTERN.test(email)) return ['Format email belum benar', fields.email];
+      if (password.length < 6) return ['Password minimal 6 karakter', fields.password];
+      if (confirmPassword !== password) {
+        return ['Confirm Password belum sama dengan Password', fields.confirmPassword];
+      }
+      if (!agree.checked) return ['Centang persetujuan terms and conditions dulu', agree];
+      return null;
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      clearErrors();
+
+      const error = validate();
+      if (error) {
+        showError(error[0], error[1]);
+        return;
+      }
+
+      const result = JatahKuStore.registerUser({
+        name: fields.firstName.value,
+        email: fields.email.value,
+        password: fields.password.value,
+      });
+
+      if (!result.ok) {
+        showError(result.message, fields.email);
+        return;
+      }
+
+      // Daftar berhasil: langsung masuk ke Beranda
+      JatahKuStore.login(result.user.email, fields.password.value);
+      window.location.href = 'beranda.html';
+    });
+
+    // Error hilang begitu pengguna mengubah isian
+    form.addEventListener('input', clearErrors);
+  }
+
   /* ---------- Jalankan sesuai halaman ---------- */
   document.addEventListener('DOMContentLoaded', () => {
     initNavToggle();
 
     const page = document.body.dataset.page;
     if (page === 'login') initLoginPage();
+    if (page === 'register') initRegisterPage();
   });
 })();

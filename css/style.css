@@ -963,6 +963,73 @@ a.transaction-card:hover {
   text-decoration: underline;
 }
 
+/* Register (frame "Register Page") */
+.auth-card__title--large {
+  font-size: 40px;
+}
+
+.auth-form--register .auth-form__message {
+  margin-top: var(--space-12);
+}
+
+.auth-form--register .auth-field + .auth-field {
+  margin-top: 26px;
+}
+
+.auth-check {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+  font-size: var(--font-size-md);
+  line-height: 1.45;
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Checkbox custom: kotak hitam membulat seperti di Figma, tanda centang muncul saat dipilih */
+.auth-check__input {
+  display: grid;
+  flex-shrink: 0;
+  place-content: center;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  background-color: var(--color-bg-surface);
+  border: 2px solid var(--color-text-primary);
+  border-radius: 9px;
+  cursor: pointer;
+  appearance: none;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.auth-check__input::before {
+  width: 14px;
+  height: 8px;
+  content: "";
+  border-bottom: 3px solid var(--color-text-inverse);
+  border-left: 3px solid var(--color-text-inverse);
+  opacity: 0;
+  transform: translateY(-2px) rotate(-45deg);
+}
+
+.auth-check__input:checked {
+  background-color: var(--color-text-primary);
+}
+
+.auth-check__input:checked::before {
+  opacity: 1;
+}
+
+.auth-check__input--error {
+  border-color: var(--color-feedback-warning-icon);
+}
+
+.auth-form--register .auth-btn {
+  margin-top: 35px;
+}
+
 /* 9. UTILITAS */
 .text-secondary {
   color: var(--color-text-secondary);
@@ -1046,6 +1113,23 @@ a.transaction-card:hover {
     font-size: var(--font-size-lg);
   }
 
+  .auth-card--register {
+    margin-top: var(--space-32);
+    padding: 80px 50px 95px;
+  }
+
+  .auth-card__title--large {
+    font-size: 64px;
+  }
+
+  .auth-form--register .auth-input {
+    height: 71px;
+  }
+
+  .auth-check {
+    font-size: var(--font-size-lg);
+  }
+
   .grid--2 {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1121,6 +1205,11 @@ a.transaction-card:hover {
 
   .features__grid {
     grid-template-columns: repeat(3, minmax(0, 360px));
+  }
+
+  /* Di Figma, kartu Register dimulai sejajar tombol Back */
+  .auth-card--register {
+    margin-top: -24px;
   }
 }
 

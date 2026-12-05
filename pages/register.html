@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — JatahKu</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="register">
+  <!-- Header -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="../index.html" class="header__logo">JatahKu</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container back-bar">
+      <a href="../index.html" class="back-link">← Back</a>
+    </div>
+
+    <section class="auth-card auth-card--register" aria-labelledby="register-title">
+      <h1 id="register-title" class="auth-card__title auth-card__title--large">Sign Up</h1>
+
+      <form id="register-form" class="auth-form auth-form--register" novalidate>
+        <!-- Pesan error validasi, muncul lewat main.js -->
+        <p id="register-message" class="auth-form__message" role="alert" aria-live="polite"></p>
+
+        <div class="auth-field">
+          <label for="first-name" class="sr-only">First Name</label>
+          <input id="first-name" name="firstName" type="text" class="auth-input" placeholder="First Name" autocomplete="given-name">
+        </div>
+
+        <div class="auth-field">
+          <label for="email" class="sr-only">Email Address</label>
+          <input id="email" name="email" type="email" class="auth-input" placeholder="Email Address" autocomplete="email">
+        </div>
+
+        <div class="auth-field">
+          <label for="password" class="sr-only">Password</label>
+          <input id="password" name="password" type="password" class="auth-input" placeholder="Password" autocomplete="new-password">
+        </div>
+
+        <div class="auth-field">
+          <label for="confirm-password" class="sr-only">Confirm Password</label>
+          <input id="confirm-password" name="confirmPassword" type="password" class="auth-input" placeholder="Confirm Password" autocomplete="new-password">
+        </div>
+
+        <label class="auth-check">
+          <input id="agree" name="agree" type="checkbox" class="auth-check__input">
+          <span>I agree to the term and conditions.</span>
+        </label>
+
+        <button type="submit" class="auth-btn">Submit</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/main.js" defer></script>
+</body>
+</html>

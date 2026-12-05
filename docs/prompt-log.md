@@ -15,3 +15,9 @@
   - Teks "Not registered?" di Figma berwarna putih (tidak terlihat), diubah jadi abu-abu.
   - "Forget Password?" di Error Page diseragamkan jadi "Forgot Password?".
   - Ditambah akun demo (admin / admin123) supaya prototipe bisa dicoba tanpa daftar.
+
+  ## 4. Register Page (pages/register.html)
+- Tool: Claude + Figma
+- Prompt: "Buatkan halaman Register dari frame Register Page di Figma, dengan validasi form dan simpan akun ke localStorage."
+- Perbaikan manual:
+  - Checkbox di Figma berwarna hitam penuh walau belum dicentang. Diubah jadi kotak putih bergaris hitam, lalu berubah hitam dengan tanda centang saat dipilih, supaya jelas bedanya.
