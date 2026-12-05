@@ -1,3 +1,7 @@
+# Log Prompt AI & Perbaikan Manual — JatahKu (Modul 7)
+
+Catatan prompt yang dipakai saat membangun prototipe web dari desain Figma Modul 5, beserta bagian hasil AI yang disesuaikan secara manual.
+
 ## 1. Design tokens & komponen dasar (css/style.css)
 - Tool: Claude
 - Prompt: "Buatkan style.css dari design tokens PRD Bagian 3.2 dan 5 komponen reusable di Bagian 3.3, pakai BEM dan responsif."
@@ -16,13 +20,13 @@
   - "Forget Password?" di Error Page diseragamkan jadi "Forgot Password?".
   - Ditambah akun demo (admin / admin123) supaya prototipe bisa dicoba tanpa daftar.
 
-  ## 4. Register Page (pages/register.html)
+## 4. Register Page (pages/register.html)
 - Tool: Claude + Figma
 - Prompt: "Buatkan halaman Register dari frame Register Page di Figma, dengan validasi form dan simpan akun ke localStorage."
 - Perbaikan manual:
   - Checkbox di Figma berwarna hitam penuh walau belum dicentang. Diubah jadi kotak putih bergaris hitam, lalu berubah hitam dengan tanda centang saat dipilih, supaya jelas bedanya.
 
-  ## 5. Beranda + menu hamburger (pages/beranda.html)
+## 5. Beranda + menu hamburger (pages/beranda.html)
 - Tool: Claude + Figma
 - Prompt: "Buatkan halaman Beranda dari frame 01 - Beranda JatahKu di Figma. Tampilkan nama user dan ringkasan saldo dari localStorage, tambahkan menu hamburger untuk mobile dan tombol Logout."
 - Perbaikan manual:
@@ -31,7 +35,7 @@
   - Figma tidak punya versi mobile, jadi menu hamburger dirancang sendiri dengan warna dan font yang sama.
   - Akun demo diberi 3 pengeluaran contoh supaya Beranda tidak kosong saat dicoba.
 
-  ## 6. Catat + Riwayat Pengeluaran (pages/catat.html, pages/riwayat.html)
+## 6. Catat + Riwayat Pengeluaran (pages/catat.html, pages/riwayat.html)
 - Tool: Claude + Figma
 - Prompt: "Buatkan halaman Catat Pengeluaran dan Riwayat Pengeluaran dari Figma. Form Catat divalidasi dan disimpan ke localStorage, Riwayat menampilkan daftar dan ringkasan dari data, dan kolom pencarian bisa menyaring daftar."
 - Perbaikan manual:
@@ -40,7 +44,7 @@
   - Di frame Riwayat ada kotak putih nyasar di belakang daftar transaksi, tidak ikut dibuat.
   - Kartu transaksi ditambah nama kategori di sebelah tanggal, dan pencarian bisa mencari nama atau kategori.
 
-  ## 7. Detail + Edit + Konfirmasi Hapus (pages/detail.html, pages/edit.html)
+## 7. Detail + Edit + Konfirmasi Hapus (pages/detail.html, pages/edit.html)
 - Tool: Claude + Figma
 - Prompt: "Buatkan halaman Detail dan Edit Pengeluaran dari Figma. Frame 06 - Konfirmasi Hapus dijadikan pop-up modal di halaman Detail. Data diambil dan diubah lewat localStorage."
 - Perbaikan manual:
@@ -48,7 +52,7 @@
   - Di halaman Edit, kolom Jumlah memakai input angka (tanpa format Rp) supaya bisa diketik, dan gaya border kolom Kategori disamakan dengan kolom lain.
   - Ditambah pesan "Pengeluaran tidak ditemukan" kalau data sudah dihapus.
 
-  ## 8. Atur Limit + Profile (pages/atur-limit.html, pages/profile.html)
+## 8. Atur Limit + Profile (pages/atur-limit.html, pages/profile.html)
 - Tool: Claude + Figma
 - Prompt: "Buatkan halaman Atur Limit dan Profile dari Figma. Limit disimpan per bulan di localStorage dan memengaruhi Sisa Saldo, nama di Profile bisa diubah."
 - Perbaikan manual:
