@@ -1,0 +1,126 @@
+/* =========================================================
+   JatahKu — main.js
+   Interaksi di semua halaman. Setiap halaman punya atribut
+   data-page di <body>, misalnya <body data-page="login">,
+   supaya main.js tahu fungsi mana yang perlu dijalankan.
+   Butuh storage.js dimuat lebih dulu.
+   ========================================================= */
+
+(function () {
+  'use strict';
+
+  /* ---------- Menu hamburger (halaman setelah login) ---------- */
+  function initNavToggle() {
+    const toggle = document.querySelector('.header__toggle');
+    const nav = document.getElementById('main-nav');
+    if (!toggle || !nav) return;
+
+    function setOpen(isOpen) {
+      toggle.setAttribute('aria-expanded', String(isOpen));
+      toggle.setAttribute('aria-label', isOpen ? 'Tutup menu' : 'Buka menu');
+      nav.classList.toggle('is-open', isOpen);
+      document.body.classList.toggle('is-locked', isOpen);
+    }
+
+    toggle.addEventListener('click', () => {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    // Tutup menu saat salah satu link dipilih atau tombol Esc ditekan
+    nav.addEventListener('click', (event) => {
+      if (event.target.closest('a')) setOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') setOpen(false);
+    });
+
+    // Kalau layar dilebarkan ke ukuran desktop, pastikan menu kembali normal
+    window.matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
+      if (event.matches) setOpen(false);
+    });
+  }
+
+  /* ---------- Halaman Login (+ state error) ---------- */
+  function initLoginPage() {
+    const form = document.getElementById('login-form');
+    if (!form) return;
+
+    // Kalau sudah login, langsung ke Beranda
+    if (JatahKuStore.getCurrentUser()) {
+      window.location.href = 'beranda.html';
+      return;
+    }
+
+    const username = form.elements.username;
+    const password = form.elements.password;
+    const message = document.getElementById('login-message');
+    const forgotLink = document.getElementById('forgot-link');
+    const inputs = [username, password];
+
+    function showMessage(text, isInfo) {
+      message.textContent = text;
+      message.classList.add('is-visible');
+      message.classList.toggle('auth-form__message--info', Boolean(isInfo));
+    }
+
+    function showError(text) {
+      showMessage(text, false);
+      inputs.forEach((input) => {
+        input.classList.add('auth-input--error');
+        input.setAttribute('aria-invalid', 'true');
+      });
+    }
+
+    function clearError() {
+      message.classList.remove('is-visible', 'auth-form__message--info');
+      inputs.forEach((input) => {
+        input.classList.remove('auth-input--error');
+        input.removeAttribute('aria-invalid');
+      });
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      clearError();
+
+      const usernameValue = username.value.trim();
+      const passwordValue = password.value;
+
+      if (!usernameValue || !passwordValue) {
+        showError('Username dan password wajib diisi');
+        (usernameValue ? password : username).focus();
+        return;
+      }
+
+      const user = JatahKuStore.login(usernameValue, passwordValue);
+      if (!user) {
+        showError('Username/Password salah');
+        password.value = '';
+        password.focus();
+        return;
+      }
+
+      window.location.href = 'beranda.html';
+    });
+
+    // Error hilang begitu pengguna mulai mengetik lagi
+    inputs.forEach((input) => input.addEventListener('input', clearError));
+
+    if (forgotLink) {
+      forgotLink.addEventListener('click', (event) => {
+        event.preventDefault();
+        clearError();
+        showMessage('Fitur lupa password belum tersedia di prototipe ini', true);
+      });
+    }
+  }
+
+  /* ---------- Jalankan sesuai halaman ---------- */
+  document.addEventListener('DOMContentLoaded', () => {
+    initNavToggle();
+
+    const page = document.body.dataset.page;
+    if (page === 'login') initLoginPage();
+  });
+})();

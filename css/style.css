@@ -12,12 +12,13 @@
       - Summary Card
       - Confirmation Card + Modal
    7. Halaman Home
-   8. Utilitas
+   8. Halaman Login & Register (+ tombol Back)
+   9. Utilitas
    Responsif: >= 768px (tablet) dan >= 1200px (desktop)
    ========================================================= */
 
-/* 1. FONT — Inter, sesuai Figma */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+/* 1. FONT — Inter (utama) dan Raleway (input & tautan kecil di Login/Register), sesuai Figma */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Raleway:wght@300;800&display=swap");
 
 /* 2. DESIGN TOKENS */
 :root {
@@ -131,6 +132,7 @@
 
   /* TAMBAHAN (belum ada di PRD) — tipografi, layout, bayangan */
   --font-family-base: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-family-accent: "Raleway", var(--font-family-base);
   --font-size-xs: 12px;
   --font-size-sm: 14px;
   --font-size-md: 16px;
@@ -245,39 +247,6 @@ a {
   display: grid;
   gap: var(--gap-md);
   grid-template-columns: 1fr;
-}
-
-/* Halaman Login & Register: kartu di tengah layar */
-.auth {
-  display: grid;
-  place-items: center;
-  min-height: calc(100vh - var(--header-height));
-  padding: var(--padding-xl) var(--padding-md);
-}
-
-.auth__card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-md);
-  width: 100%;
-  max-width: 400px;
-  padding: var(--padding-xl) var(--padding-lg);
-  background-color: var(--color-bg-surface);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-}
-
-.auth__title {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
-  text-align: center;
-}
-
-.auth__subtitle {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  text-align: center;
 }
 
 .card {
@@ -828,7 +797,173 @@ a.transaction-card:hover {
   color: var(--color-text-secondary);
 }
 
-/* 8. UTILITAS */
+/* 8. HALAMAN LOGIN & REGISTER — ukuran mengikuti frame Figma "Login Page" dan "Error Page" */
+.back-bar {
+  padding-top: 11px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  min-height: var(--control-height);
+  padding-inline: var(--space-12);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-700);
+  text-decoration: none;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-control);
+}
+
+.back-link:hover {
+  background-color: var(--color-bg-subtle);
+}
+
+.auth-card {
+  width: calc(100% - 2 * var(--space-16));
+  max-width: 719px;
+  margin: var(--space-32) auto var(--space-64);
+  padding: var(--space-32) var(--space-24);
+  text-align: center;
+  background-color: var(--color-bg-surface);
+  border-top: 2px solid var(--color-text-primary);
+  border-bottom: 2px solid var(--color-text-primary);
+}
+
+.auth-card__title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+}
+
+.auth-card__subtitle {
+  margin-top: var(--space-16);
+  font-size: 22px;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.2;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Pesan error di atas input. Ruangnya selalu disiapkan supaya layout tidak bergeser. */
+.auth-form__message {
+  min-height: 18px;
+  margin-top: 22px;
+  font-family: var(--font-family-accent);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--color-feedback-warning-text);
+  text-align: left;
+  visibility: hidden;
+}
+
+.auth-form__message.is-visible {
+  visibility: visible;
+}
+
+.auth-form__message--info {
+  color: var(--color-text-secondary);
+}
+
+.auth-field {
+  margin-top: 15px;
+}
+
+.auth-field + .auth-field {
+  margin-top: 36px;
+}
+
+.auth-input {
+  width: 100%;
+  height: 56px;
+  padding: 0 var(--space-16);
+  font-family: var(--font-family-accent);
+  font-size: var(--font-size-lg);
+  font-weight: 300;
+  color: var(--color-text-primary);
+  background-color: var(--color-border-default);
+  border: 3px solid transparent;
+  border-radius: 14px;
+  transition: border-color var(--transition-fast);
+}
+
+.auth-input::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+.auth-input:focus {
+  outline: none;
+  border-color: var(--color-border-focus);
+}
+
+/* State error (frame "Error Page"): border amber */
+.auth-input--error,
+.auth-input--error:focus {
+  border-color: var(--color-feedback-warning-icon);
+}
+
+.auth-form__forgot {
+  align-self: flex-end;
+  margin-top: var(--space-8);
+  font-family: var(--font-family-accent);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.auth-form__forgot:hover {
+  text-decoration: underline;
+}
+
+.auth-btn {
+  align-self: center;
+  width: 199px;
+  margin-top: var(--space-16);
+  padding: 10px;
+  font-size: 22px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  color: var(--color-text-on-action);
+  background-color: var(--color-action-primary);
+  border: none;
+  border-radius: 30px;
+  transition: background-color var(--transition-fast);
+}
+
+.auth-btn:hover {
+  background-color: var(--color-action-primary-hover);
+}
+
+.auth-btn:active {
+  background-color: var(--color-action-primary-pressed);
+}
+
+.auth-card__footer {
+  margin-top: 42px;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  color: var(--color-text-secondary);
+}
+
+.auth-card__footer a {
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.auth-card__footer a:hover {
+  text-decoration: underline;
+}
+
+/* 9. UTILITAS */
 .text-secondary {
   color: var(--color-text-secondary);
 }
@@ -881,6 +1016,34 @@ a.transaction-card:hover {
 
   .feature-card {
     min-height: 180px;
+  }
+
+  .auth-card {
+    margin-top: 109px;
+    padding: 40px 50px 49px;
+  }
+
+  .auth-card__title {
+    font-size: 40px;
+  }
+
+  .auth-card__subtitle {
+    margin-top: var(--space-24);
+    font-size: var(--font-size-2xl);
+  }
+
+  .auth-input {
+    height: 78px;
+    font-size: 30px;
+    border-radius: 20px;
+  }
+
+  .auth-btn {
+    font-size: 30px;
+  }
+
+  .auth-card__footer {
+    font-size: var(--font-size-lg);
   }
 
   .grid--2 {

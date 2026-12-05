@@ -7,3 +7,11 @@
 - Tool: Claude + Figma
 - Prompt: "Buatkan index.html dari frame Home Page di Figma, pakai style.css yang sudah ada, dan buat responsif."
 - Perbaikan manual: -
+
+## 3. Login Page + Error Page (pages/login.html, js/storage.js, js/main.js)
+- Tool: Claude + Figma
+- Prompt: "Buatkan halaman Login dari frame Login Page dan Error Page di Figma. Error Page dijadikan state validasi form, dan data akun disimpan di localStorage."
+- Perbaikan manual:
+  - Teks "Not registered?" di Figma berwarna putih (tidak terlihat), diubah jadi abu-abu.
+  - "Forget Password?" di Error Page diseragamkan jadi "Forgot Password?".
+  - Ditambah akun demo (admin / admin123) supaya prototipe bisa dicoba tanpa daftar.

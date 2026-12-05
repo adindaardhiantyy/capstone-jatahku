@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — JatahKu</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="login">
+  <!-- Header -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="../index.html" class="header__logo">JatahKu</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container back-bar">
+      <a href="../index.html" class="back-link">← Back</a>
+    </div>
+
+    <section class="auth-card" aria-labelledby="login-title">
+      <h1 id="login-title" class="auth-card__title">Login</h1>
+      <p class="auth-card__subtitle">Sign in to continue</p>
+
+      <form id="login-form" class="auth-form" novalidate>
+        <!-- Pesan error (frame "Error Page"), muncul lewat main.js -->
+        <p id="login-message" class="auth-form__message" role="alert" aria-live="polite">Username/Password salah</p>
+
+        <div class="auth-field">
+          <label for="username" class="sr-only">Username</label>
+          <input id="username" name="username" type="text" class="auth-input" placeholder="Username" autocomplete="username">
+        </div>
+
+        <div class="auth-field">
+          <label for="password" class="sr-only">Password</label>
+          <input id="password" name="password" type="password" class="auth-input" placeholder="Password" autocomplete="current-password">
+        </div>
+
+        <a href="#" id="forgot-link" class="auth-form__forgot">Forgot Password?</a>
+
+        <button type="submit" class="auth-btn">Login</button>
+      </form>
+
+      <p class="auth-card__footer">
+        Not registered? <a href="register.html">Create an account!</a>
+      </p>
+    </section>
+  </main>
+
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/main.js" defer></script>
+</body>
+</html>
