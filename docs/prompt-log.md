@@ -39,3 +39,11 @@
   - Ditambah pesan error per kolom berwarna amber, karena di Figma belum ada state error untuk form ini.
   - Di frame Riwayat ada kotak putih nyasar di belakang daftar transaksi, tidak ikut dibuat.
   - Kartu transaksi ditambah nama kategori di sebelah tanggal, dan pencarian bisa mencari nama atau kategori.
+
+  ## 7. Detail + Edit + Konfirmasi Hapus (pages/detail.html, pages/edit.html)
+- Tool: Claude + Figma
+- Prompt: "Buatkan halaman Detail dan Edit Pengeluaran dari Figma. Frame 06 - Konfirmasi Hapus dijadikan pop-up modal di halaman Detail. Data diambil dan diubah lewat localStorage."
+- Perbaikan manual:
+  - Frame 06 - Konfirmasi Hapus dijadikan pop-up modal (bukan halaman terpisah). Modal bisa ditutup dengan tombol Batal, tombol Esc, atau klik area gelap.
+  - Di halaman Edit, kolom Jumlah memakai input angka (tanpa format Rp) supaya bisa diketik, dan gaya border kolom Kategori disamakan dengan kolom lain.
+  - Ditambah pesan "Pengeluaran tidak ditemukan" kalau data sudah dihapus.

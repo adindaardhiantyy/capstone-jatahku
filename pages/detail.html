@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Pengeluaran — JatahKu</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="detail">
+  <!-- Header + menu hamburger (menu hanya tampil di layar kecil) -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="beranda.html" class="header__logo">JatahKu</a>
+      <button type="button" class="header__toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Buka menu">
+        <span class="header__toggle-bar"></span>
+        <span class="header__toggle-bar"></span>
+        <span class="header__toggle-bar"></span>
+      </button>
+    </div>
+
+    <nav id="main-nav" class="nav" aria-label="Menu utama">
+      <ul class="nav__list">
+        <li><a href="beranda.html" class="nav__link">Beranda</a></li>
+        <li><a href="riwayat.html" class="nav__link nav__link--active" aria-current="page">Riwayat Pengeluaran</a></li>
+        <li><a href="catat.html" class="nav__link">Catat Pengeluaran</a></li>
+        <li><a href="atur-limit.html" class="nav__link">Atur Limit</a></li>
+        <li><a href="profile.html" class="nav__link">Profil</a></li>
+        <li><button type="button" class="nav__link nav__link--button" data-action="logout">Logout</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <h1 class="page-head__title">Detail Pengeluaran</h1>
+      <a href="riwayat.html" class="back-link back-link--wide">← Riwayat Pengeluaran</a>
+    </div>
+
+    <!-- Notifikasi setelah mengubah data, muncul lewat main.js -->
+    <p class="alert alert--success page-notice" role="status" data-notice hidden></p>
+
+    <!-- Muncul kalau id pengeluaran di alamat tidak ditemukan -->
+    <div class="empty-state" data-not-found hidden>
+      <p class="empty-state__text">Pengeluaran tidak ditemukan. Mungkin sudah dihapus.</p>
+      <a href="riwayat.html" class="btn btn--primary btn--lg">Lihat Riwayat Pengeluaran</a>
+    </div>
+
+    <section class="form-card form-card--detail" aria-labelledby="detail-title" data-found>
+      <h2 id="detail-title" class="form-card__title">Informasi Pengeluaran</h2>
+
+      <!-- Isi diambil dari localStorage oleh main.js -->
+      <dl class="detail-list">
+        <div class="detail-field">
+          <dt class="detail-field__label">Nama Pengeluaran</dt>
+          <dd class="detail-field__value detail-field__value--indent" data-detail="name">-</dd>
+        </div>
+        <div class="detail-field">
+          <dt class="detail-field__label">Jumlah Pengeluaran</dt>
+          <dd class="detail-field__value detail-field__value--indent" data-detail="amount">-</dd>
+        </div>
+        <div class="detail-field">
+          <dt class="detail-field__label">Kategori Pengeluaran</dt>
+          <dd class="detail-field__value" data-detail="category">-</dd>
+        </div>
+        <div class="detail-field">
+          <dt class="detail-field__label">Tanggal Pengeluaran</dt>
+          <dd class="detail-field__value">
+            <span data-detail="date">-</span>
+            <svg class="detail-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="17" rx="2"/>
+                <path d="M16 2v4M8 2v4M3 10h18"/>
+              </svg>
+          </dd>
+        </div>
+      </dl>
+
+      <hr class="form-card__divider">
+
+      <div class="detail-actions">
+        <a href="edit.html" class="btn btn--primary" data-edit-link>✎ Edit Pengeluaran</a>
+        <button type="button" class="btn btn--danger-soft" data-open-modal="delete-modal">🗑 Hapus</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pop-up Konfirmasi Hapus (frame "06 - Konfirmasi Hapus") -->
+  <div id="delete-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-text">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="confirm-card">
+      <h2 id="delete-title" class="confirm-card__title">Yakin ingin menghapus pengeluaran ini?</h2>
+      <p id="delete-text" class="confirm-card__text">Pengeluaran yang dihapus tidak dapat dikembalikan</p>
+      <div class="confirm-card__actions">
+        <button type="button" class="btn btn--secondary" data-close-modal>Batal</button>
+        <button type="button" class="btn btn--warning" data-confirm-delete>Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/storage.js" defer></script>
+  <script src="../js/main.js" defer></script>
+</body>
+</html>

@@ -414,9 +414,123 @@
     search.addEventListener('input', () => render(search.value));
   }
 
+  /* ---------- Pop-up modal (Konfirmasi Hapus) ---------- */
+  function initModals() {
+    let lastTrigger = null;
+
+    function openModal(modal, trigger) {
+      lastTrigger = trigger || null;
+      modal.classList.add('is-open');
+      document.body.classList.add('is-locked');
+      const firstButton = modal.querySelector('button');
+      if (firstButton) firstButton.focus();
+    }
+
+    function closeModal(modal) {
+      modal.classList.remove('is-open');
+      document.body.classList.remove('is-locked');
+      if (lastTrigger) lastTrigger.focus();
+    }
+
+    document.querySelectorAll('[data-open-modal]').forEach((trigger) => {
+      const modal = document.getElementById(trigger.dataset.openModal);
+      if (modal) trigger.addEventListener('click', () => openModal(modal, trigger));
+    });
+
+    document.querySelectorAll('.modal').forEach((modal) => {
+      // Tombol Batal dan area gelap di luar kartu menutup modal
+      modal.querySelectorAll('[data-close-modal]').forEach((element) => {
+        element.addEventListener('click', () => closeModal(modal));
+      });
+
+      modal.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          closeModal(modal);
+          return;
+        }
+        if (event.key !== 'Tab') return;
+
+        // Fokus keyboard tetap berputar di dalam modal
+        const focusable = modal.querySelectorAll('button, a[href], input, select');
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+    });
+  }
+
+  /* ---------- Detail & Edit: ambil pengeluaran dari ?id= di alamat ---------- */
+  function getTransactionFromUrl() {
+    const id = new URLSearchParams(window.location.search).get('id');
+    return id ? JatahKuStore.getTransaction(id) : null;
+  }
+
+  function showNotFound() {
+    document.querySelector('[data-found]').hidden = true;
+    document.querySelector('[data-not-found]').hidden = false;
+  }
+
+  /* ---------- Halaman Detail Pengeluaran ---------- */
+  function initDetailPage() {
+    const item = getTransactionFromUrl();
+    if (!item) {
+      showNotFound();
+      return;
+    }
+
+    document.querySelector('[data-detail="name"]').textContent = item.name;
+    document.querySelector('[data-detail="amount"]').textContent = JatahKuStore.formatRupiah(item.amount);
+    document.querySelector('[data-detail="category"]').textContent = item.category;
+    document.querySelector('[data-detail="date"]').textContent = JatahKuStore.formatDate(item.date);
+    document.querySelector('[data-edit-link]').href = `edit.html?id=${encodeURIComponent(item.id)}`;
+
+    // Tombol "Ya, Hapus" di dalam modal
+    document.querySelector('[data-confirm-delete]').addEventListener('click', () => {
+      JatahKuStore.deleteTransaction(item.id);
+      window.location.href = 'riwayat.html?status=terhapus';
+    });
+  }
+
+  /* ---------- Halaman Edit Pengeluaran ---------- */
+  function initEditPage() {
+    const item = getTransactionFromUrl();
+    if (!item) {
+      showNotFound();
+      return;
+    }
+
+    const detailUrl = `detail.html?id=${encodeURIComponent(item.id)}`;
+    document.querySelectorAll('[data-detail-link]').forEach((link) => {
+      link.href = detailUrl;
+    });
+
+    // Isi form dengan data lama
+    const form = document.getElementById('expense-form');
+    form.elements.name.value = item.name;
+    form.elements.amount.value = item.amount;
+    form.elements.category.value = item.category;
+    form.elements.date.value = item.date;
+    clearErrorOnInput(form);
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!validateExpenseForm(form)) return;
+
+      JatahKuStore.updateTransaction(item.id, readExpenseForm(form));
+      window.location.href = `${detailUrl}&status=diperbarui`;
+    });
+  }
+
   /* ---------- Jalankan sesuai halaman ---------- */
   document.addEventListener('DOMContentLoaded', () => {
     initNavToggle();
+    initModals();
 
     const page = document.body.dataset.page;
     if (page === 'login') initLoginPage();
@@ -439,6 +553,8 @@
       if (page === 'beranda') initBerandaPage();
       if (page === 'catat') initCatatPage();
       if (page === 'riwayat') initRiwayatPage();
+      if (page === 'detail') initDetailPage();
+      if (page === 'edit') initEditPage();
     }
   });
 })();
