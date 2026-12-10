@@ -7,6 +7,7 @@
    ========================================================= */
 
 import JatahKuStore from './storage.js';
+import { showToast } from './toast.js';
 
 (function () {
   'use strict';
@@ -327,12 +328,26 @@ import JatahKuStore from './storage.js';
     'profil-tersimpan': 'Perubahan profil berhasil disimpan.',
   };
 
-  // Menampilkan pesan hijau di elemen yang punya atribut data-notice
-  function showNotice(text) {
-    const notice = document.querySelector('[data-notice]');
-    if (!notice) return;
-    notice.textContent = text;
-    notice.hidden = false;
+  /* ---------- Tombol yang sedang memproses ---------- */
+  // Kunci tombol dan ganti teksnya (misalnya "Menyimpan...") supaya data tidak
+  // terkirim dua kali. Mengembalikan fungsi untuk membuka kunci lagi.
+  function lockButton(button, busyText) {
+    const idleText = button.textContent;
+    button.disabled = true;
+    button.textContent = busyText;
+    button.setAttribute('aria-busy', 'true');
+
+    return () => {
+      button.disabled = false;
+      button.textContent = idleText;
+      button.removeAttribute('aria-busy');
+    };
+  }
+
+  // Toast merah saat menyimpan/menghapus gagal. Isian form tidak hilang.
+  function showSaveError(prefix, error) {
+    console.error('[JatahKu]', error);
+    showToast(`${prefix} ${error.message}`, 'error');
   }
 
   // Membaca ?status=... di alamat halaman lalu menampilkan pesannya
@@ -341,7 +356,7 @@ import JatahKuStore from './storage.js';
     const status = params.get('status');
     if (!NOTICES[status]) return;
 
-    showNotice(NOTICES[status]);
+    showToast(NOTICES[status]);
 
     // Hapus ?status dari alamat supaya pesan tidak muncul lagi saat refresh
     try {
@@ -414,12 +429,20 @@ import JatahKuStore from './storage.js';
     form.elements.date.value = todayISO();
     clearErrorOnInput(form);
 
+    const submit = form.querySelector('[type="submit"]');
+
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (!validateExpenseForm(form)) return;
+      if (submit.disabled || !validateExpenseForm(form)) return;
 
-      await JatahKuStore.addTransaction(readExpenseForm(form));
-      window.location.href = 'riwayat.html?status=tersimpan';
+      const unlock = lockButton(submit, 'Menyimpan...');
+      try {
+        await JatahKuStore.addTransaction(readExpenseForm(form));
+        window.location.href = 'riwayat.html?status=tersimpan';
+      } catch (error) {
+        showSaveError('Pengeluaran belum tersimpan.', error);
+        unlock();
+      }
     });
   }
 
@@ -687,10 +710,18 @@ import JatahKuStore from './storage.js';
     }
 
     // Tombol "Ya, Hapus" di dalam modal
-    document.querySelector('[data-confirm-delete]').addEventListener('click', async () => {
-      if (!item) return;
-      await JatahKuStore.deleteTransaction(item.id);
-      window.location.href = 'riwayat.html?status=terhapus';
+    const confirmDelete = document.querySelector('[data-confirm-delete]');
+    confirmDelete.addEventListener('click', async () => {
+      if (!item || confirmDelete.disabled) return;
+
+      const unlock = lockButton(confirmDelete, 'Menghapus...');
+      try {
+        await JatahKuStore.deleteTransaction(item.id);
+        window.location.href = 'riwayat.html?status=terhapus';
+      } catch (error) {
+        showSaveError('Pengeluaran belum terhapus.', error);
+        unlock();
+      }
     });
 
     load();
@@ -738,10 +769,16 @@ import JatahKuStore from './storage.js';
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (!item || !validateExpenseForm(form)) return;
+      if (!item || submit.disabled || !validateExpenseForm(form)) return;
 
-      await JatahKuStore.updateTransaction(item.id, readExpenseForm(form));
-      window.location.href = `${detailUrl}&status=diperbarui`;
+      const unlock = lockButton(submit, 'Menyimpan...');
+      try {
+        await JatahKuStore.updateTransaction(item.id, readExpenseForm(form));
+        window.location.href = `${detailUrl}&status=diperbarui`;
+      } catch (error) {
+        showSaveError('Perubahan belum tersimpan.', error);
+        unlock();
+      }
     });
 
     load();
@@ -805,11 +842,19 @@ import JatahKuStore from './storage.js';
         [month, month.value !== ''],
         [amount, Number(amount.value) > 0],
       ]);
-      if (!isValid) return;
+      if (!isValid || submit.disabled) return;
 
-      await JatahKuStore.setLimit(month.value, Number(amount.value));
-      await loadLimit();
-      showNotice(`Limit ${formatMonth(month.value)} berhasil disimpan.`);
+      const unlock = lockButton(submit, 'Menyimpan...');
+      try {
+        const saved = Number(amount.value);
+        await JatahKuStore.setLimit(month.value, saved);
+        currentInfo.textContent = `Limit ${formatMonth(month.value)} saat ini: ${JatahKuStore.formatRupiah(saved)}`;
+        showToast(`Limit ${formatMonth(month.value)} berhasil disimpan.`);
+      } catch (error) {
+        showSaveError('Limit belum tersimpan.', error);
+      } finally {
+        unlock();
+      }
     });
   }
 
@@ -827,7 +872,7 @@ import JatahKuStore from './storage.js';
 
       JatahKuStore.updateCurrentUserName(newName);
       fillUserName(JatahKuStore.getCurrentUser());
-      showNotice(NOTICES['profil-tersimpan']);
+      showToast(NOTICES['profil-tersimpan']);
     });
   }
 
