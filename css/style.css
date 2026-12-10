@@ -15,6 +15,7 @@
    8. Halaman Login & Register (+ tombol Back)
    9. Halaman dalam aplikasi (Catat, Riwayat, dst.)
    10. Utilitas
+   11. Modul 8: filter kategori, skeleton, error state, toast
    Responsif: >= 768px (tablet) dan >= 1200px (desktop)
    ========================================================= */
 
@@ -1821,5 +1822,68 @@ a.feature-card:hover {
   *::before,
   *::after {
     transition: none !important;
+  }
+}
+
+/* =========================================================
+   11. MODUL 8 — data dinamis & UX states
+   ========================================================= */
+
+/* 11a. Filter kategori (Riwayat). Di HP tombolnya bisa digeser ke samping. */
+.category-filter {
+  display: flex;
+  gap: var(--gap-sm);
+  margin-top: var(--space-16);
+  padding-bottom: var(--space-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.category-filter::-webkit-scrollbar {
+  display: none;
+}
+
+.category-filter__chip {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 var(--space-16);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-700);
+  white-space: nowrap;
+  cursor: pointer;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-fill);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.category-filter__chip:hover {
+  border-color: var(--color-border-focus);
+}
+
+.category-filter__chip:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.category-filter__chip[aria-pressed="true"] {
+  color: var(--color-text-on-action);
+  background-color: var(--color-action-primary);
+  border-color: var(--color-action-primary);
+}
+
+/* Empty state Riwayat: pesan + tombol Reset */
+.history__reset {
+  margin-top: var(--space-16);
+}
+
+@media (min-width: 768px) {
+  .category-filter {
+    flex-wrap: wrap;
+    overflow-x: visible;
   }
 }

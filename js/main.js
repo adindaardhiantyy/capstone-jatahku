@@ -401,31 +401,88 @@ import JatahKuStore from './storage.js';
       ? `Total limit bulan ini: ${JatahKuStore.formatRupiah(summary.limit)}`
       : 'Limit bulan ini belum diatur';
 
-    // Menampilkan daftar sesuai kata kunci pencarian (nama atau kategori)
-    function render(query) {
-      const keyword = query.trim().toLowerCase();
+    // Filter yang sedang dipakai: kata kunci + kategori ('' = Semua)
+    const state = { keyword: '', category: '' };
+    const emptyText = empty.querySelector('[data-empty-text]');
+    const resetButton = empty.querySelector('[data-reset-filter]');
+    const filterButtons = createCategoryFilter((category) => {
+      state.category = category;
+      render();
+    });
+
+    // Menampilkan daftar sesuai kata kunci (nama atau kategori) dan tombol kategori
+    function render() {
+      const keyword = state.keyword.trim().toLowerCase();
       const filtered = transactions.filter((item) =>
-        !keyword ||
-        item.name.toLowerCase().includes(keyword) ||
-        item.category.toLowerCase().includes(keyword)
+        (!state.category || item.category === state.category) &&
+        (!keyword ||
+          item.name.toLowerCase().includes(keyword) ||
+          item.category.toLowerCase().includes(keyword))
       );
 
       list.replaceChildren(...filtered.map(createTransactionCard));
       list.hidden = filtered.length === 0;
+      filterButtons.forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.category === state.category));
+      });
 
       if (transactions.length === 0) {
-        empty.textContent = 'Belum ada pengeluaran. Yuk, catat pengeluaran pertamamu!';
+        emptyText.textContent = 'Belum ada pengeluaran. Yuk, catat pengeluaran pertamamu!';
+        resetButton.hidden = true;
         empty.hidden = false;
       } else if (filtered.length === 0) {
-        empty.textContent = `Tidak ada pengeluaran yang cocok dengan "${query.trim()}".`;
+        emptyText.textContent = describeEmptyResult(state);
+        resetButton.hidden = false;
         empty.hidden = false;
       } else {
         empty.hidden = true;
       }
     }
 
-    render('');
-    search.addEventListener('input', () => render(search.value));
+    // Tombol Reset mengosongkan pencarian dan kembali ke kategori "Semua"
+    resetButton.addEventListener('click', () => {
+      state.keyword = '';
+      state.category = '';
+      search.value = '';
+      render();
+      search.focus();
+    });
+
+    search.addEventListener('input', () => {
+      state.keyword = search.value;
+      render();
+    });
+
+    render();
+  }
+
+  /* ---------- Filter kategori (halaman Riwayat) ---------- */
+  // Sama dengan pilihan kategori di form Catat dan Edit
+  const CATEGORIES = ['Makanan', 'Transportasi', 'Belanja', 'Hiburan', 'Tagihan', 'Kesehatan', 'Pendidikan', 'Lainnya'];
+
+  // Membuat tombol "Semua" + satu tombol per kategori, lalu mengembalikan daftar tombolnya
+  function createCategoryFilter(onSelect) {
+    const container = document.querySelector('[data-category-filter]');
+    const buttons = ['', ...CATEGORIES].map((category) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'category-filter__chip';
+      button.dataset.category = category;
+      button.textContent = category || 'Semua';
+      button.setAttribute('aria-pressed', String(category === ''));
+      button.addEventListener('click', () => onSelect(category));
+      return button;
+    });
+
+    container.replaceChildren(...buttons);
+    return buttons;
+  }
+
+  function describeEmptyResult({ keyword, category }) {
+    const parts = [];
+    if (keyword.trim()) parts.push(`"${keyword.trim()}"`);
+    if (category) parts.push(`di kategori ${category}`);
+    return `Yah, pengeluaran ${parts.join(' ')} tidak ditemukan.`;
   }
 
   /* ---------- Pop-up modal (Konfirmasi Hapus) ---------- */

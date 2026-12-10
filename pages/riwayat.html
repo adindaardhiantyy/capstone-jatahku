@@ -51,10 +51,16 @@
           </svg>
         </div>
 
+        <!-- Filter kategori: tombolnya dibuat main.js dari daftar kategori -->
+        <div class="category-filter" role="group" aria-label="Filter kategori" data-category-filter></div>
+
         <h2 id="list-title" class="history__title">Daftar Transaksi</h2>
-        <!-- Kartu transaksi diisi oleh main.js dari data localStorage -->
+        <!-- Kartu transaksi diisi oleh main.js dari data Supabase -->
         <ul id="transaction-list" class="transaction-list"></ul>
-        <p id="history-empty" class="history__empty" hidden></p>
+        <div id="history-empty" class="history__empty" hidden>
+          <p class="history__empty-text" data-empty-text></p>
+          <button type="button" class="btn btn--secondary history__reset" data-reset-filter hidden>Reset pencarian</button>
+        </div>
 
         <div class="history__action">
           <a href="catat.html" class="btn btn--primary btn--lg">+ Catat Pengeluaran</a>
