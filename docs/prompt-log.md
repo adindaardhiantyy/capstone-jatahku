@@ -71,3 +71,37 @@ Dikerjakan di branch `feat/dynamic-data`, lalu digabung ke `main` lewat Pull Req
 - Tool: Claude
 - Prompt: "Pertahankan seluruh class styling di css/style.css dan struktur HTML yang sudah ada. Pasang Vite di proyek HTML/CSS/JS biasa ini tanpa mengubah tampilan: buat package.json dengan script dev, build, preview; buat vite.config.js multi-page untuk index.html dan 9 file di pages/; ubah storage.js jadi ES module yang di-import main.js; tambahkan .env.local dan dist/ ke .gitignore dan buat .env.example. Jangan ubah logika lain dulu, data tetap di localStorage."
 - Perbaikan manual: -
+
+## 2. Data dari Supabase (js/supabase.js, js/storage.js, js/main.js)
+- Tool: Claude
+- Prompt: "Pertahankan seluruh class styling yang sudah ada. Pindahkan data pengeluaran dan limit bulanan dari localStorage ke Supabase (tabel transactions dan limits). Koneksi dibaca dari .env.local lewat import.meta.env dan dipisah di js/supabase.js. Login tetap pakai localStorage."
+- Perbaikan manual:
+  - Data contoh otomatis (`prepareDemoData`) dihapus, karena akan tersimpan dobel setiap akun demo dibuka di browser baru. Data contoh diganti 5 baris awal yang diisi lewat SQL Editor Supabase.
+  - Id yang bukan UUID (misalnya alamat `detail.html?id=abc`) langsung dianggap "tidak ditemukan" tanpa bertanya ke server.
+
+## 3. Filter kategori + Reset (pages/riwayat.html, js/main.js, css/style.css)
+- Tool: Claude
+- Prompt: "Pertahankan seluruh class styling yang sudah ada. Tambahkan tombol filter kategori di halaman Riwayat yang bisa digabung dengan pencarian, dan empty state dengan tombol Reset kalau hasilnya kosong. Di HP tombol filter harus bisa digeser ke samping."
+- Perbaikan manual:
+  - Di desktop tombol filter dibuat turun ke baris baru, di HP digeser ke samping supaya tidak memakan tempat.
+
+## 4. Skeleton loading & error state (js/main.js, css/style.css)
+- Tool: Claude
+- Prompt: "Tambahkan skeleton loading berdenyut di Riwayat, Beranda, Detail, Edit, dan Atur Limit selama data dimuat. Kalau data gagal diambil, tangani dengan try/catch dan tampilkan pesan 'Gagal memuat data' dengan tombol 'Coba lagi', bukan layar kosong."
+- Perbaikan manual:
+  - Skeleton di halaman Detail awalnya kotak kecil, dilebarkan selebar kotak isian supaya mirip tampilan aslinya.
+  - Mengetik di kolom cari saat data masih dimuat tidak lagi menimpa skeleton atau pesan error.
+
+## 5. Toast & tombol terkunci (js/toast.js, js/main.js, css/style.css)
+- Tool: Claude
+- Prompt: "Ganti banner notifikasi hijau dengan toast yang muncul sebentar lalu hilang. Saat form dikirim, kunci tombolnya dan ubah jadi 'Menyimpan...'. Kalau gagal, tampilkan toast merah dan jangan hapus isian form."
+- Perbaikan manual:
+  - Sonner/Hot-Toast di brief khusus React, jadi toast dibuat sendiri dengan JavaScript biasa dan warna dari design tokens.
+  - Toast diletakkan di bawah header (bukan di bawah layar) supaya tidak menutupi tombol Simpan di HP.
+
+## 6. Validasi nominal & sanitasi nama (js/main.js, js/storage.js)
+- Tool: Claude
+- Prompt: "Pastikan nominal pengeluaran dan limit harus angka bulat 1 sampai 1.000.000.000, dan bersihkan spasi berlebih di nama pengeluaran sebelum disimpan."
+- Perbaikan manual:
+  - Ditemukan saat mengetes: nominal 2,5 dan 1e3 masih lolos karena form memakai `novalidate`, jadi pengecekan ditambahkan di JavaScript.
+
