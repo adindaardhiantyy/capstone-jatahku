@@ -277,3 +277,5 @@ const JatahKuStore = (function () {
     formatDate,
   };
 })();
+
+export default JatahKuStore;

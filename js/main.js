@@ -3,8 +3,10 @@
    Interaksi di semua halaman. Setiap halaman punya atribut
    data-page di <body>, misalnya <body data-page="login">,
    supaya main.js tahu fungsi mana yang perlu dijalankan.
-   Butuh storage.js dimuat lebih dulu.
+   Data diambil lewat storage.js (di-import sebagai ES module).
    ========================================================= */
+
+import JatahKuStore from './storage.js';
 
 (function () {
   'use strict';

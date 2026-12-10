@@ -1,4 +1,4 @@
-# Log Prompt AI & Perbaikan Manual — JatahKu (Modul 7)
+# Log Prompt AI & Perbaikan Manual — JatahKu (Modul 7–8)
 
 Catatan prompt yang dipakai saat membangun prototipe web dari desain Figma Modul 5, beserta bagian hasil AI yang disesuaikan secara manual.
 
@@ -60,3 +60,14 @@ Catatan prompt yang dipakai saat membangun prototipe web dari desain Figma Modul
   - "Pilih Bulan" memakai input bulan bawaan browser, otomatis terisi bulan ini, dan ditambah info limit yang sudah tersimpan.
   - Konten halaman Profile di Figma agak geser ke kiri, di kode dibuat tepat di tengah.
   - Ditambah teks bantuan bahwa nama user juga dipakai untuk login.
+
+---
+
+# Modul 8 — Data Dinamis & Logika Aplikasi
+
+Dikerjakan di branch `feat/dynamic-data`, lalu digabung ke `main` lewat Pull Request.
+
+## 1. Pasang Vite & siapkan .env (package.json, vite.config.js, .env.example, .gitignore, js/main.js, js/storage.js, semua file HTML)
+- Tool: Claude
+- Prompt: "Pertahankan seluruh class styling di css/style.css dan struktur HTML yang sudah ada. Pasang Vite di proyek HTML/CSS/JS biasa ini tanpa mengubah tampilan: buat package.json dengan script dev, build, preview; buat vite.config.js multi-page untuk index.html dan 9 file di pages/; ubah storage.js jadi ES module yang di-import main.js; tambahkan .env.local dan dist/ ke .gitignore dan buat .env.example. Jangan ubah logika lain dulu, data tetap di localStorage."
+- Perbaikan manual: -
