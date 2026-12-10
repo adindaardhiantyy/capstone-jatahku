@@ -230,24 +230,93 @@ import JatahKuStore from './storage.js';
     });
   }
 
+  /* ---------- UX states: skeleton loading & error state ---------- */
+  // Teks yang sedang dimuat diganti kotak abu-abu berdenyut (skeleton)
+  function setSkeleton(elements, isLoading) {
+    elements.forEach((element) => element.classList.toggle('skeleton', isLoading));
+  }
+
+  // Kartu transaksi bohongan yang tampil selama daftar dimuat
+  function createSkeletonCards(count = 3) {
+    return Array.from({ length: count }, () => {
+      const item = document.createElement('li');
+      item.className = 'transaction-card transaction-card--skeleton';
+      item.setAttribute('aria-hidden', 'true');
+      item.innerHTML = `
+        <div class="transaction-card__info">
+          <span class="skeleton-line skeleton-line--title"></span>
+          <span class="skeleton-line skeleton-line--meta"></span>
+        </div>
+        <span class="skeleton-line skeleton-line--amount"></span>`;
+      return item;
+    });
+  }
+
+  // Kotak "Gagal memuat data" + tombol Coba lagi, disisipkan di dekat elemen anchor.
+  // position mengikuti insertAdjacentElement: 'beforebegin', 'afterend', 'beforeend', dst.
+  function showLoadError(anchor, error, onRetry, position = 'beforebegin') {
+    console.error('[JatahKu]', error);
+
+    const box = document.createElement('div');
+    box.className = 'load-error';
+    box.setAttribute('role', 'alert');
+
+    const title = document.createElement('p');
+    title.className = 'load-error__title';
+    title.textContent = 'Gagal memuat data';
+
+    const text = document.createElement('p');
+    text.className = 'load-error__text';
+    text.textContent = error.message || 'Terjadi kesalahan. Coba lagi beberapa saat lagi.';
+
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'btn btn--primary load-error__retry';
+    retry.textContent = 'Coba lagi ↻';
+    retry.addEventListener('click', () => {
+      box.remove();
+      onRetry();
+    });
+
+    box.append(title, text, retry);
+    anchor.insertAdjacentElement(position, box);
+    return box;
+  }
+
   /* ---------- Halaman Beranda ---------- */
-  async function initBerandaPage() {
-    const summary = await JatahKuStore.getMonthlySummary();
+  function initBerandaPage() {
     const remaining = document.querySelector('[data-summary="remaining"]');
     const spent = document.querySelector('[data-summary="spent"]');
     const allowance = document.querySelector('[data-summary="allowance"]');
+    const panelBody = document.querySelector('.hero__panel-body');
+    const values = [remaining, spent, allowance];
 
-    remaining.textContent = JatahKuStore.formatRupiah(summary.remaining);
-    spent.textContent = JatahKuStore.formatRupiah(summary.total);
+    async function load() {
+      setSkeleton(values, true);
+      try {
+        const summary = await JatahKuStore.getMonthlySummary();
+        remaining.textContent = JatahKuStore.formatRupiah(summary.remaining);
+        spent.textContent = JatahKuStore.formatRupiah(summary.total);
 
-    // Sisa saldo minus = pengeluaran sudah melewati jatah
-    remaining.classList.toggle('text-warning', summary.remaining < 0);
+        // Sisa saldo minus = pengeluaran sudah melewati jatah
+        remaining.classList.toggle('text-warning', summary.remaining < 0);
 
-    if (summary.limit > 0) {
-      allowance.textContent = `Jatah bulan ini: ${JatahKuStore.formatRupiah(summary.limit)}`;
-    } else {
-      allowance.innerHTML = 'Jatah bulan ini belum diatur. <a href="atur-limit.html">Atur sekarang</a>';
+        if (summary.limit > 0) {
+          allowance.textContent = `Jatah bulan ini: ${JatahKuStore.formatRupiah(summary.limit)}`;
+        } else {
+          allowance.innerHTML = 'Jatah bulan ini belum diatur. <a href="atur-limit.html">Atur sekarang</a>';
+        }
+      } catch (error) {
+        remaining.textContent = '-';
+        spent.textContent = '-';
+        allowance.textContent = '';
+        showLoadError(panelBody, error, load, 'beforeend');
+      } finally {
+        setSkeleton(values, false);
+      }
     }
+
+    load();
   }
 
   /* ---------- Notifikasi status (setelah simpan/hapus/ubah) ---------- */
@@ -382,24 +451,59 @@ import JatahKuStore from './storage.js';
     return listItem;
   }
 
-  async function initRiwayatPage() {
+  function initRiwayatPage() {
     const list = document.getElementById('transaction-list');
     const empty = document.getElementById('history-empty');
     const search = document.getElementById('search-input');
-    // Daftar transaksi dan limit diambil bersamaan dari Supabase
-    const [transactions, limit] = await Promise.all([
-      JatahKuStore.getTransactions(),
-      JatahKuStore.getLimit(),
-    ]);
-    const summary = JatahKuStore.summarize(transactions, limit);
+    const summaryEls = {
+      spent: document.querySelector('[data-summary="spent"]'),
+      count: document.querySelector('[data-summary="count"]'),
+      remaining: document.querySelector('[data-summary="remaining"]'),
+      limit: document.querySelector('[data-summary="limit"]'),
+    };
+    let transactions = [];
+    let isLoaded = false;
+
+    // Ambil daftar transaksi dan limit bersamaan dari Supabase
+    async function load() {
+      isLoaded = false;
+      empty.hidden = true;
+      list.hidden = false;
+      list.setAttribute('aria-busy', 'true');
+      list.replaceChildren(...createSkeletonCards());
+      setSkeleton(Object.values(summaryEls), true);
+
+      try {
+        const [items, limit] = await Promise.all([
+          JatahKuStore.getTransactions(),
+          JatahKuStore.getLimit(),
+        ]);
+        transactions = items;
+        isLoaded = true;
+        showSummary(JatahKuStore.summarize(transactions, limit));
+        render();
+      } catch (error) {
+        list.replaceChildren();
+        list.hidden = true;
+        Object.values(summaryEls).forEach((element) => {
+          element.textContent = '-';
+        });
+        showLoadError(list, error, load);
+      } finally {
+        list.removeAttribute('aria-busy');
+        setSkeleton(Object.values(summaryEls), false);
+      }
+    }
 
     // Ringkasan bulan ini
-    document.querySelector('[data-summary="spent"]').textContent = JatahKuStore.formatRupiah(summary.total);
-    document.querySelector('[data-summary="count"]').textContent = `${summary.count} Transaksi`;
-    document.querySelector('[data-summary="remaining"]').textContent = JatahKuStore.formatRupiah(summary.remaining);
-    document.querySelector('[data-summary="limit"]').textContent = summary.limit > 0
-      ? `Total limit bulan ini: ${JatahKuStore.formatRupiah(summary.limit)}`
-      : 'Limit bulan ini belum diatur';
+    function showSummary(summary) {
+      summaryEls.spent.textContent = JatahKuStore.formatRupiah(summary.total);
+      summaryEls.count.textContent = `${summary.count} Transaksi`;
+      summaryEls.remaining.textContent = JatahKuStore.formatRupiah(summary.remaining);
+      summaryEls.limit.textContent = summary.limit > 0
+        ? `Total limit bulan ini: ${JatahKuStore.formatRupiah(summary.limit)}`
+        : 'Limit bulan ini belum diatur';
+    }
 
     // Filter yang sedang dipakai: kata kunci + kategori ('' = Semua)
     const state = { keyword: '', category: '' };
@@ -413,6 +517,12 @@ import JatahKuStore from './storage.js';
     // Menampilkan daftar sesuai kata kunci (nama atau kategori) dan tombol kategori
     function render() {
       const keyword = state.keyword.trim().toLowerCase();
+      filterButtons.forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.category === state.category));
+      });
+      // Selama data belum ada (masih loading atau gagal), skeleton/error tetap tampil
+      if (!isLoaded) return;
+
       const filtered = transactions.filter((item) =>
         (!state.category || item.category === state.category) &&
         (!keyword ||
@@ -422,9 +532,6 @@ import JatahKuStore from './storage.js';
 
       list.replaceChildren(...filtered.map(createTransactionCard));
       list.hidden = filtered.length === 0;
-      filterButtons.forEach((button) => {
-        button.setAttribute('aria-pressed', String(button.dataset.category === state.category));
-      });
 
       if (transactions.length === 0) {
         emptyText.textContent = 'Belum ada pengeluaran. Yuk, catat pengeluaran pertamamu!';
@@ -453,7 +560,7 @@ import JatahKuStore from './storage.js';
       render();
     });
 
-    render();
+    load();
   }
 
   /* ---------- Filter kategori (halaman Riwayat) ---------- */
@@ -548,54 +655,96 @@ import JatahKuStore from './storage.js';
   }
 
   /* ---------- Halaman Detail Pengeluaran ---------- */
-  async function initDetailPage() {
-    const item = await getTransactionFromUrl();
-    if (!item) {
-      showNotFound();
-      return;
-    }
+  function initDetailPage() {
+    const card = document.querySelector('[data-found]');
+    const values = [...card.querySelectorAll('[data-detail]')];
+    let item = null;
 
-    document.querySelector('[data-detail="name"]').textContent = item.name;
-    document.querySelector('[data-detail="amount"]').textContent = JatahKuStore.formatRupiah(item.amount);
-    document.querySelector('[data-detail="category"]').textContent = item.category;
-    document.querySelector('[data-detail="date"]').textContent = JatahKuStore.formatDate(item.date);
-    document.querySelector('[data-edit-link]').href = `edit.html?id=${encodeURIComponent(item.id)}`;
+    async function load() {
+      card.hidden = false;
+      card.classList.add('is-loading');
+      setSkeleton(values, true);
+
+      try {
+        item = await getTransactionFromUrl();
+        if (!item) {
+          showNotFound();
+          return;
+        }
+
+        card.querySelector('[data-detail="name"]').textContent = item.name;
+        card.querySelector('[data-detail="amount"]').textContent = JatahKuStore.formatRupiah(item.amount);
+        card.querySelector('[data-detail="category"]').textContent = item.category;
+        card.querySelector('[data-detail="date"]').textContent = JatahKuStore.formatDate(item.date);
+        card.querySelector('[data-edit-link]').href = `edit.html?id=${encodeURIComponent(item.id)}`;
+      } catch (error) {
+        card.hidden = true;
+        showLoadError(card, error, load);
+      } finally {
+        card.classList.remove('is-loading');
+        setSkeleton(values, false);
+      }
+    }
 
     // Tombol "Ya, Hapus" di dalam modal
     document.querySelector('[data-confirm-delete]').addEventListener('click', async () => {
+      if (!item) return;
       await JatahKuStore.deleteTransaction(item.id);
       window.location.href = 'riwayat.html?status=terhapus';
     });
+
+    load();
   }
 
   /* ---------- Halaman Edit Pengeluaran ---------- */
-  async function initEditPage() {
-    const item = await getTransactionFromUrl();
-    if (!item) {
-      showNotFound();
-      return;
-    }
-
-    const detailUrl = `detail.html?id=${encodeURIComponent(item.id)}`;
-    document.querySelectorAll('[data-detail-link]').forEach((link) => {
-      link.href = detailUrl;
-    });
-
-    // Isi form dengan data lama
+  function initEditPage() {
+    const section = document.querySelector('[data-found]');
     const form = document.getElementById('expense-form');
-    form.elements.name.value = item.name;
-    form.elements.amount.value = item.amount;
-    form.elements.category.value = item.category;
-    form.elements.date.value = item.date;
+    const submit = form.querySelector('[type="submit"]');
+    let item = null;
+    let detailUrl = '';
     clearErrorOnInput(form);
+
+    async function load() {
+      section.hidden = false;
+      form.classList.add('is-loading');
+      submit.disabled = true;
+
+      try {
+        item = await getTransactionFromUrl();
+        if (!item) {
+          showNotFound();
+          return;
+        }
+
+        detailUrl = `detail.html?id=${encodeURIComponent(item.id)}`;
+        document.querySelectorAll('[data-detail-link]').forEach((link) => {
+          link.href = detailUrl;
+        });
+
+        // Isi form dengan data lama
+        form.elements.name.value = item.name;
+        form.elements.amount.value = item.amount;
+        form.elements.category.value = item.category;
+        form.elements.date.value = item.date;
+        submit.disabled = false;
+      } catch (error) {
+        section.hidden = true;
+        showLoadError(section, error, load);
+      } finally {
+        form.classList.remove('is-loading');
+      }
+    }
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (!validateExpenseForm(form)) return;
+      if (!item || !validateExpenseForm(form)) return;
 
       await JatahKuStore.updateTransaction(item.id, readExpenseForm(form));
       window.location.href = `${detailUrl}&status=diperbarui`;
     });
+
+    load();
   }
 
   /* ---------- Halaman Atur Limit ---------- */
@@ -610,19 +759,39 @@ import JatahKuStore from './storage.js';
     const month = form.elements.month;
     const amount = form.elements.amount;
     const currentInfo = document.querySelector('[data-limit-current]');
+    const submit = form.querySelector('[type="submit"]');
+    const formCard = form.closest('.form-card');
+    const amountGroup = amount.closest('.form-group');
+    let errorBox = null;
 
     // Tampilkan limit yang sudah tersimpan untuk bulan yang dipilih
     async function loadLimit() {
+      if (errorBox) errorBox.remove();
       if (!month.value) {
         currentInfo.textContent = '';
         amount.value = '';
         return;
       }
-      const limit = await JatahKuStore.getLimit(month.value);
-      currentInfo.textContent = limit > 0
-        ? `Limit ${formatMonth(month.value)} saat ini: ${JatahKuStore.formatRupiah(limit)}`
-        : `Limit ${formatMonth(month.value)} belum diatur`;
-      amount.value = limit > 0 ? limit : '';
+
+      currentInfo.textContent = 'Memuat limit...';
+      setSkeleton([currentInfo], true);
+      amountGroup.classList.add('is-loading');
+      submit.disabled = true;
+
+      try {
+        const limit = await JatahKuStore.getLimit(month.value);
+        currentInfo.textContent = limit > 0
+          ? `Limit ${formatMonth(month.value)} saat ini: ${JatahKuStore.formatRupiah(limit)}`
+          : `Limit ${formatMonth(month.value)} belum diatur`;
+        amount.value = limit > 0 ? limit : '';
+      } catch (error) {
+        currentInfo.textContent = '';
+        errorBox = showLoadError(formCard, error, loadLimit);
+      } finally {
+        setSkeleton([currentInfo], false);
+        amountGroup.classList.remove('is-loading');
+        submit.disabled = false;
+      }
     }
 
     month.value = JatahKuStore.currentMonth();
