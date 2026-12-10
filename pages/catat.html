@@ -48,8 +48,8 @@
 
         <div class="form-group">
           <label for="expense-amount" class="form-group__label">Jumlah Pengeluaran</label>
-          <input id="expense-amount" aria-describedby="expense-amount-error" name="amount" type="number" class="form-group__input" placeholder="Contoh: 25000" min="1" step="1" inputmode="numeric">
-          <p class="form-group__error" id="expense-amount-error">Jumlah pengeluaran harus lebih dari 0</p>
+          <input id="expense-amount" aria-describedby="expense-amount-error" name="amount" type="number" class="form-group__input" placeholder="Contoh: 25000" min="1" max="1000000000" step="1" inputmode="numeric">
+          <p class="form-group__error" id="expense-amount-error">Jumlah harus angka bulat, minimal 1 dan maksimal 1.000.000.000</p>
         </div>
 
         <div class="form-group">

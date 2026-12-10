@@ -394,11 +394,21 @@ import { showToast } from './toast.js';
     return !firstInvalid;
   }
 
+  // Nominal harus bilangan bulat 1 sampai 1 miliar. Pengecekan ini tetap perlu
+  // walau input bertipe number, karena form memakai novalidate (2,5 atau 1e3 bisa lolos).
+  const MAX_AMOUNT = 1000000000;
+
+  function isValidAmount(value) {
+    const text = String(value).trim();
+    const number = Number(text);
+    return /^\d+$/.test(text) && Number.isInteger(number) && number >= 1 && number <= MAX_AMOUNT;
+  }
+
   function validateExpenseForm(form) {
     const fields = form.elements;
     return markInvalidFields([
       [fields.name, fields.name.value.trim() !== ''],
-      [fields.amount, Number(fields.amount.value) > 0],
+      [fields.amount, isValidAmount(fields.amount.value)],
       [fields.category, fields.category.value !== ''],
       [fields.date, fields.date.value !== ''],
     ]);
@@ -840,7 +850,7 @@ import { showToast } from './toast.js';
       event.preventDefault();
       const isValid = markInvalidFields([
         [month, month.value !== ''],
-        [amount, Number(amount.value) > 0],
+        [amount, isValidAmount(amount.value)],
       ]);
       if (!isValid || submit.disabled) return;
 

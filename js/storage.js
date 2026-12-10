@@ -145,7 +145,8 @@ const JatahKuStore = (function () {
 
   function cleanTransaction(data) {
     return {
-      name: data.name.trim(),
+      // Sanitasi: buang spasi di awal/akhir dan spasi dobel di tengah
+      name: data.name.trim().replace(/\s+/g, ' '),
       amount: Number(data.amount),
       category: data.category,
       date: data.date,

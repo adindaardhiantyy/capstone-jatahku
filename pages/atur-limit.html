@@ -49,10 +49,10 @@
 
         <div class="form-group">
           <label for="limit-amount" class="form-group__label">Input Limit</label>
-          <input id="limit-amount" aria-describedby="limit-amount-help limit-amount-error" name="amount" type="number" class="form-group__input" placeholder="Contoh: 2500000" min="1" step="1" inputmode="numeric">
+          <input id="limit-amount" aria-describedby="limit-amount-help limit-amount-error" name="amount" type="number" class="form-group__input" placeholder="Contoh: 2500000" min="1" max="1000000000" step="1" inputmode="numeric">
           <!-- Info limit yang sudah tersimpan untuk bulan terpilih -->
           <p class="form-group__help" id="limit-amount-help" data-limit-current></p>
-          <p class="form-group__error" id="limit-amount-error">Limit harus lebih dari 0</p>
+          <p class="form-group__error" id="limit-amount-error">Limit harus angka bulat, minimal 1 dan maksimal 1.000.000.000</p>
         </div>
 
         <div class="form-actions">
