@@ -15,6 +15,7 @@
    8. Halaman Login & Register (+ tombol Back)
    9. Halaman dalam aplikasi (Catat, Riwayat, dst.)
    10. Utilitas
+   11. Modul 8: filter kategori, skeleton, error state, toast
    Responsif: >= 768px (tablet) dan >= 1200px (desktop)
    ========================================================= */
 
@@ -1244,12 +1245,6 @@ a.feature-card:hover {
   width: 120px;
 }
 
-/* Notifikasi singkat, misalnya "Pengeluaran berhasil disimpan." */
-.page-notice {
-  max-width: 600px;
-  margin-top: var(--space-16);
-}
-
 /* Riwayat: daftar transaksi + ringkasan */
 .history {
   display: grid;
@@ -1504,12 +1499,6 @@ a.feature-card:hover {
   font-size: 22px;
   font-weight: var(--font-weight-bold);
   line-height: 1.3;
-}
-
-.profile__notice {
-  width: 100%;
-  max-width: 490px;
-  margin-top: var(--space-16);
 }
 
 .profile__form {
@@ -1821,5 +1810,275 @@ a.feature-card:hover {
   *::before,
   *::after {
     transition: none !important;
+  }
+}
+
+/* =========================================================
+   11. MODUL 8 — data dinamis & UX states
+   ========================================================= */
+
+/* 11a. Filter kategori (Riwayat). Di HP tombolnya bisa digeser ke samping. */
+.category-filter {
+  display: flex;
+  gap: var(--gap-sm);
+  margin-top: var(--space-16);
+  padding-bottom: var(--space-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.category-filter::-webkit-scrollbar {
+  display: none;
+}
+
+.category-filter__chip {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 var(--space-16);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-700);
+  white-space: nowrap;
+  cursor: pointer;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-fill);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.category-filter__chip:hover {
+  border-color: var(--color-border-focus);
+}
+
+.category-filter__chip:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.category-filter__chip[aria-pressed="true"] {
+  color: var(--color-text-on-action);
+  background-color: var(--color-action-primary);
+  border-color: var(--color-action-primary);
+}
+
+/* Empty state Riwayat: pesan + tombol Reset */
+.history__reset {
+  margin-top: var(--space-16);
+}
+
+@media (min-width: 768px) {
+  .category-filter {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
+/* 11b. Skeleton loading — kotak abu-abu berdenyut selama data dimuat */
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.skeleton,
+.skeleton * {
+  color: transparent !important;
+}
+
+.skeleton {
+  width: fit-content;
+  min-width: 8ch;
+  background-color: var(--color-neutral-200);
+  border-radius: var(--radius-4);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+  user-select: none;
+}
+
+span.skeleton {
+  display: inline-block;
+}
+
+/* Nilai di Detail berbentuk kotak isian, jadi skeleton-nya dibuat selebar kotak */
+.detail-field__value.skeleton {
+  width: auto;
+}
+
+.skeleton-line {
+  display: block;
+  height: 14px;
+  background-color: var(--color-neutral-200);
+  border-radius: var(--radius-4);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton-line--title {
+  width: 150px;
+  max-width: 100%;
+}
+
+.skeleton-line--meta {
+  width: 110px;
+  height: 10px;
+}
+
+.skeleton-line--amount {
+  flex-shrink: 0;
+  width: 72px;
+}
+
+.transaction-card--skeleton {
+  pointer-events: none;
+}
+
+/* Isian form (Edit, Atur Limit) selama data lama dimuat */
+.is-loading .form-group__input {
+  color: transparent;
+  pointer-events: none;
+  background-color: var(--color-neutral-200);
+  border-color: transparent;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+/* Tombol Edit & Hapus di Detail belum bisa dipakai selama memuat */
+.is-loading .detail-actions {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* 11c. Error state — saat data gagal diambil dari server */
+.load-error {
+  margin-block: var(--space-16);
+  padding: var(--space-24);
+  text-align: center;
+  background-color: var(--color-feedback-danger-bg);
+  border: 1px solid var(--color-red-100);
+  border-radius: var(--radius-card);
+}
+
+.load-error__title {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-feedback-danger-text);
+}
+
+.load-error__text {
+  margin-top: var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.load-error__retry {
+  margin-top: var(--space-16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .skeleton-line,
+  .is-loading .form-group__input {
+    animation: none;
+  }
+}
+
+/* 11d. Toast — notifikasi kecil pengganti alert(), muncul di bawah header */
+.toast-stack {
+  position: fixed;
+  top: calc(var(--header-height) + var(--space-12));
+  left: 50%;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  width: min(420px, calc(100% - 2 * var(--space-16)));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-left: 4px solid var(--color-feedback-success-icon);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-modal);
+  pointer-events: auto;
+  animation: toast-in 200ms ease-out;
+}
+
+.toast--error {
+  border-left-color: var(--color-feedback-danger);
+}
+
+.toast__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-inverse);
+  background-color: var(--color-feedback-success-icon);
+  border-radius: var(--radius-fill);
+}
+
+.toast--error .toast__icon {
+  background-color: var(--color-feedback-danger);
+}
+
+.toast__text {
+  flex: 1;
+  line-height: 1.45;
+}
+
+.toast__close {
+  flex-shrink: 0;
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.toast.is-leaving {
+  animation: toast-out 180ms ease-in forwards;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (min-width: 768px) {
+  .toast-stack {
+    right: var(--space-24);
+    left: auto;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast.is-leaving {
+    animation: none;
   }
 }

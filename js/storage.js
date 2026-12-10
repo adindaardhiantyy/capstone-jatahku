@@ -1,11 +1,14 @@
 /* =========================================================
    JatahKu — storage.js
-   Menyimpan data di localStorage supaya data tetap ada
-   saat pengguna pindah halaman atau me-refresh browser.
+   - Akun & sesi login: localStorage (sama seperti Modul 7).
+   - Pengeluaran & limit bulanan: database Supabase
+     (tabel "transactions" dan "limits"), jadi fungsinya async.
 
    Catatan: ini prototipe. Password disimpan apa adanya di
    browser, jadi jangan dipakai untuk aplikasi sungguhan.
    ========================================================= */
+
+import { supabase } from './supabase.js';
 
 const JatahKuStore = (function () {
   'use strict';
@@ -13,9 +16,6 @@ const JatahKuStore = (function () {
   const KEYS = {
     users: 'jatahku_users',
     session: 'jatahku_session',
-    transactions: 'jatahku_transactions',
-    limits: 'jatahku_limits',
-    demoSeeded: 'jatahku_demo_seeded',
   };
 
   /* Akun demo supaya prototipe bisa langsung dicoba tanpa daftar.
@@ -48,6 +48,28 @@ const JatahKuStore = (function () {
 
   function createId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  /* ---------- Helper Supabase ---------- */
+  function db() {
+    if (!supabase) {
+      throw new Error('Koneksi database belum diatur. Cek isi file .env.local.');
+    }
+    return supabase;
+  }
+
+  // Kalau Supabase mengembalikan error, lempar pesan yang mudah dipahami.
+  // Detail aslinya tetap dicatat di Console untuk keperluan debugging.
+  function check(error) {
+    if (!error) return;
+    console.error('[JatahKu] Supabase error:', error);
+    throw new Error('Gagal terhubung ke server. Periksa koneksi internet lalu coba lagi.');
+  }
+
+  function requireUser() {
+    const user = getCurrentUser();
+    if (!user) throw new Error('Sesi login sudah berakhir. Silakan login lagi.');
+    return user;
   }
 
   /* ---------- Akun & sesi login ---------- */
@@ -107,104 +129,135 @@ const JatahKuStore = (function () {
     return write(KEYS.users, users);
   }
 
-  /* ---------- Transaksi pengeluaran ---------- */
-  function allTransactions() {
-    return read(KEYS.transactions, []);
+  /* ---------- Transaksi pengeluaran (tabel "transactions") ---------- */
+  // Baris dari database (snake_case) -> objek yang dipakai di tampilan
+  function toTransaction(row) {
+    return {
+      id: row.id,
+      userId: row.user_id,
+      name: row.name,
+      amount: Number(row.amount),
+      category: row.category,
+      date: row.date,
+      createdAt: row.created_at,
+    };
   }
 
-  /* Pengeluaran milik pengguna yang sedang login, terbaru di atas */
-  function getTransactions() {
-    const user = getCurrentUser();
-    if (!user) return [];
-
-    return allTransactions()
-      .filter((item) => item.userId === user.id)
-      .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
-  }
-
-  function getTransaction(id) {
-    return getTransactions().find((item) => item.id === id) || null;
-  }
-
-  /* data = { name, amount, category, date } — date format "YYYY-MM-DD" */
-  function addTransaction(data) {
-    const user = getCurrentUser();
-    if (!user) return null;
-
-    const transaction = {
-      id: createId(),
-      userId: user.id,
-      name: data.name.trim(),
+  function cleanTransaction(data) {
+    return {
+      // Sanitasi: buang spasi di awal/akhir dan spasi dobel di tengah
+      name: data.name.trim().replace(/\s+/g, ' '),
       amount: Number(data.amount),
       category: data.category,
       date: data.date,
-      createdAt: Date.now(),
     };
-
-    const list = allTransactions();
-    list.push(transaction);
-    write(KEYS.transactions, list);
-    return transaction;
   }
 
-  function updateTransaction(id, data) {
-    const user = getCurrentUser();
-    if (!user) return false;
+  /* Pengeluaran milik pengguna yang sedang login, terbaru di atas */
+  async function getTransactions() {
+    const user = requireUser();
+    const { data, error } = await db()
+      .from('transactions')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('date', { ascending: false })
+      .order('created_at', { ascending: false });
 
-    let found = false;
-    const list = allTransactions().map((item) => {
-      if (item.id !== id || item.userId !== user.id) return item;
-      found = true;
-      return {
-        ...item,
-        name: data.name.trim(),
-        amount: Number(data.amount),
-        category: data.category,
-        date: data.date,
-      };
-    });
-
-    if (found) write(KEYS.transactions, list);
-    return found;
+    check(error);
+    return data.map(toTransaction);
   }
 
-  function deleteTransaction(id) {
-    const user = getCurrentUser();
-    if (!user) return false;
+  // id di Supabase berbentuk UUID. Id lain (misalnya dari alamat yang diketik
+  // asal) langsung dianggap tidak ditemukan tanpa bertanya ke server.
+  const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-    const list = allTransactions();
-    const next = list.filter((item) => !(item.id === id && item.userId === user.id));
-    write(KEYS.transactions, next);
-    return next.length !== list.length;
+  async function getTransaction(id) {
+    const user = requireUser();
+    if (!UUID_PATTERN.test(id || '')) return null;
+
+    const { data, error } = await db()
+      .from('transactions')
+      .select('*')
+      .eq('id', id)
+      .eq('user_id', user.id);
+
+    check(error);
+    return data.length > 0 ? toTransaction(data[0]) : null;
   }
 
-  /* ---------- Limit bulanan ---------- */
+  /* data = { name, amount, category, date } — date format "YYYY-MM-DD" */
+  async function addTransaction(data) {
+    const user = requireUser();
+    const { data: rows, error } = await db()
+      .from('transactions')
+      .insert({ user_id: user.id, ...cleanTransaction(data) })
+      .select();
+
+    check(error);
+    return toTransaction(rows[0]);
+  }
+
+  async function updateTransaction(id, data) {
+    const user = requireUser();
+    const { data: rows, error } = await db()
+      .from('transactions')
+      .update(cleanTransaction(data))
+      .eq('id', id)
+      .eq('user_id', user.id)
+      .select();
+
+    check(error);
+    return rows.length > 0;
+  }
+
+  async function deleteTransaction(id) {
+    const user = requireUser();
+    const { data: rows, error } = await db()
+      .from('transactions')
+      .delete()
+      .eq('id', id)
+      .eq('user_id', user.id)
+      .select();
+
+    check(error);
+    return rows.length > 0;
+  }
+
+  /* ---------- Limit bulanan (tabel "limits") ---------- */
   /* month format "YYYY-MM" */
   function currentMonth() {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   }
 
-  function getLimit(month = currentMonth()) {
-    const user = getCurrentUser();
-    if (!user) return 0;
-    return read(KEYS.limits, {})[`${user.id}:${month}`] || 0;
+  async function getLimit(month = currentMonth()) {
+    const user = requireUser();
+    const { data, error } = await db()
+      .from('limits')
+      .select('amount')
+      .eq('user_id', user.id)
+      .eq('month', month);
+
+    check(error);
+    return data.length > 0 ? Number(data[0].amount) : 0;
   }
 
-  function setLimit(month, amount) {
-    const user = getCurrentUser();
-    if (!user) return false;
+  async function setLimit(month, amount) {
+    const user = requireUser();
+    const { error } = await db()
+      .from('limits')
+      .upsert({ user_id: user.id, month, amount: Number(amount) }, { onConflict: 'user_id,month' });
 
-    const limits = read(KEYS.limits, {});
-    limits[`${user.id}:${month}`] = Number(amount);
-    return write(KEYS.limits, limits);
+    check(error);
+    return true;
   }
 
-  /* Ringkasan satu bulan: total, jumlah transaksi, limit, sisa saldo */
-  function getMonthlySummary(month = currentMonth()) {
-    const list = getTransactions().filter((item) => item.date.startsWith(month));
+  /* Ringkasan satu bulan: total, jumlah transaksi, limit, sisa saldo.
+     summarize() menghitung dari data yang sudah diambil, supaya halaman
+     yang sudah punya daftar transaksi tidak perlu meminta data dua kali. */
+  function summarize(transactions, limit, month = currentMonth()) {
+    const list = transactions.filter((item) => item.date.startsWith(month));
     const total = list.reduce((sum, item) => sum + item.amount, 0);
-    const limit = getLimit(month);
 
     return {
       total,
@@ -214,30 +267,9 @@ const JatahKuStore = (function () {
     };
   }
 
-  /* ---------- Data contoh untuk akun demo ---------- */
-  /* Dipanggil saat akun demo dipakai, supaya Beranda dan Riwayat langsung berisi */
-  function prepareDemoData() {
-    const user = getCurrentUser();
-    if (!user || user.id !== DEMO_USER.id || read(KEYS.demoSeeded, false)) return;
-
-    const month = currentMonth();
-    setLimit(month, 2500000);
-
-    const samples = [
-      { name: 'Makan dan Minum', amount: 25000, category: 'Makanan', day: '01' },
-      { name: 'Transportasi', amount: 15000, category: 'Transportasi', day: '02' },
-      { name: 'Belanja Bulanan', amount: 50000, category: 'Belanja', day: '03' },
-    ];
-    samples.forEach((item) => {
-      addTransaction({
-        name: item.name,
-        amount: item.amount,
-        category: item.category,
-        date: `${month}-${item.day}`,
-      });
-    });
-
-    write(KEYS.demoSeeded, true);
+  async function getMonthlySummary(month = currentMonth()) {
+    const [transactions, limit] = await Promise.all([getTransactions(), getLimit(month)]);
+    return summarize(transactions, limit, month);
   }
 
   /* ---------- Format tampilan ---------- */
@@ -271,9 +303,11 @@ const JatahKuStore = (function () {
     currentMonth,
     getLimit,
     setLimit,
+    summarize,
     getMonthlySummary,
-    prepareDemoData,
     formatRupiah,
     formatDate,
   };
 })();
+
+export default JatahKuStore;
