@@ -231,8 +231,8 @@ import JatahKuStore from './storage.js';
   }
 
   /* ---------- Halaman Beranda ---------- */
-  function initBerandaPage() {
-    const summary = JatahKuStore.getMonthlySummary();
+  async function initBerandaPage() {
+    const summary = await JatahKuStore.getMonthlySummary();
     const remaining = document.querySelector('[data-summary="remaining"]');
     const spent = document.querySelector('[data-summary="spent"]');
     const allowance = document.querySelector('[data-summary="allowance"]');
@@ -345,11 +345,11 @@ import JatahKuStore from './storage.js';
     form.elements.date.value = todayISO();
     clearErrorOnInput(form);
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!validateExpenseForm(form)) return;
 
-      JatahKuStore.addTransaction(readExpenseForm(form));
+      await JatahKuStore.addTransaction(readExpenseForm(form));
       window.location.href = 'riwayat.html?status=tersimpan';
     });
   }
@@ -382,12 +382,16 @@ import JatahKuStore from './storage.js';
     return listItem;
   }
 
-  function initRiwayatPage() {
+  async function initRiwayatPage() {
     const list = document.getElementById('transaction-list');
     const empty = document.getElementById('history-empty');
     const search = document.getElementById('search-input');
-    const transactions = JatahKuStore.getTransactions();
-    const summary = JatahKuStore.getMonthlySummary();
+    // Daftar transaksi dan limit diambil bersamaan dari Supabase
+    const [transactions, limit] = await Promise.all([
+      JatahKuStore.getTransactions(),
+      JatahKuStore.getLimit(),
+    ]);
+    const summary = JatahKuStore.summarize(transactions, limit);
 
     // Ringkasan bulan ini
     document.querySelector('[data-summary="spent"]').textContent = JatahKuStore.formatRupiah(summary.total);
@@ -476,7 +480,7 @@ import JatahKuStore from './storage.js';
   }
 
   /* ---------- Detail & Edit: ambil pengeluaran dari ?id= di alamat ---------- */
-  function getTransactionFromUrl() {
+  async function getTransactionFromUrl() {
     const id = new URLSearchParams(window.location.search).get('id');
     return id ? JatahKuStore.getTransaction(id) : null;
   }
@@ -487,8 +491,8 @@ import JatahKuStore from './storage.js';
   }
 
   /* ---------- Halaman Detail Pengeluaran ---------- */
-  function initDetailPage() {
-    const item = getTransactionFromUrl();
+  async function initDetailPage() {
+    const item = await getTransactionFromUrl();
     if (!item) {
       showNotFound();
       return;
@@ -501,15 +505,15 @@ import JatahKuStore from './storage.js';
     document.querySelector('[data-edit-link]').href = `edit.html?id=${encodeURIComponent(item.id)}`;
 
     // Tombol "Ya, Hapus" di dalam modal
-    document.querySelector('[data-confirm-delete]').addEventListener('click', () => {
-      JatahKuStore.deleteTransaction(item.id);
+    document.querySelector('[data-confirm-delete]').addEventListener('click', async () => {
+      await JatahKuStore.deleteTransaction(item.id);
       window.location.href = 'riwayat.html?status=terhapus';
     });
   }
 
   /* ---------- Halaman Edit Pengeluaran ---------- */
-  function initEditPage() {
-    const item = getTransactionFromUrl();
+  async function initEditPage() {
+    const item = await getTransactionFromUrl();
     if (!item) {
       showNotFound();
       return;
@@ -528,11 +532,11 @@ import JatahKuStore from './storage.js';
     form.elements.date.value = item.date;
     clearErrorOnInput(form);
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!validateExpenseForm(form)) return;
 
-      JatahKuStore.updateTransaction(item.id, readExpenseForm(form));
+      await JatahKuStore.updateTransaction(item.id, readExpenseForm(form));
       window.location.href = `${detailUrl}&status=diperbarui`;
     });
   }
@@ -551,13 +555,13 @@ import JatahKuStore from './storage.js';
     const currentInfo = document.querySelector('[data-limit-current]');
 
     // Tampilkan limit yang sudah tersimpan untuk bulan yang dipilih
-    function loadLimit() {
+    async function loadLimit() {
       if (!month.value) {
         currentInfo.textContent = '';
         amount.value = '';
         return;
       }
-      const limit = JatahKuStore.getLimit(month.value);
+      const limit = await JatahKuStore.getLimit(month.value);
       currentInfo.textContent = limit > 0
         ? `Limit ${formatMonth(month.value)} saat ini: ${JatahKuStore.formatRupiah(limit)}`
         : `Limit ${formatMonth(month.value)} belum diatur`;
@@ -569,7 +573,7 @@ import JatahKuStore from './storage.js';
     month.addEventListener('change', loadLimit);
     clearErrorOnInput(form);
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const isValid = markInvalidFields([
         [month, month.value !== ''],
@@ -577,8 +581,8 @@ import JatahKuStore from './storage.js';
       ]);
       if (!isValid) return;
 
-      JatahKuStore.setLimit(month.value, Number(amount.value));
-      loadLimit();
+      await JatahKuStore.setLimit(month.value, Number(amount.value));
+      await loadLimit();
       showNotice(`Limit ${formatMonth(month.value)} berhasil disimpan.`);
     });
   }
@@ -618,19 +622,25 @@ import JatahKuStore from './storage.js';
         return;
       }
 
-      JatahKuStore.prepareDemoData();
       fillUserName(user);
       initLogoutButtons();
 
       showStatusNotice();
 
-      if (page === 'beranda') initBerandaPage();
-      if (page === 'catat') initCatatPage();
-      if (page === 'riwayat') initRiwayatPage();
-      if (page === 'detail') initDetailPage();
-      if (page === 'edit') initEditPage();
-      if (page === 'atur-limit') initAturLimitPage();
-      if (page === 'profile') initProfilePage(user);
+      const pages = {
+        beranda: initBerandaPage,
+        catat: initCatatPage,
+        riwayat: initRiwayatPage,
+        detail: initDetailPage,
+        edit: initEditPage,
+        'atur-limit': initAturLimitPage,
+        profile: initProfilePage,
+      };
+
+      // Sebagian halaman sekarang async (menunggu Supabase), jadi error-nya ditangkap di sini
+      Promise.resolve(pages[page](user)).catch((error) => {
+        console.error('[JatahKu]', error);
+      });
     }
   });
 })();
