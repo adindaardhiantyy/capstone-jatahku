@@ -2,17 +2,21 @@
 
 JatahKu adalah aplikasi web manajemen keuangan pribadi yang membantu pengguna mengatur jatah bulanan, mengontrol batas (limit) pengeluaran, dan memantau riwayat transaksi secara real-time.
 
-Repositori ini berisi **prototipe web interaktif (Modul 7)** yang dibangun dari desain Figma Modul 5, beserta dokumen spesifikasi produk (PRD).
+Repositori ini berisi aplikasi web JatahKu yang dibangun dari desain Figma Modul 5. Di **Modul 7** aplikasi dibuat sebagai prototipe interaktif, lalu di **Modul 8** dikembangkan menjadi aplikasi dua arah: data diambil dan disimpan di database **Supabase**, dengan pencarian, filter, validasi form, dan respons visual saat loading, kosong, atau gagal.
 
 ## Tautan Penting
 
 | | Tautan |
 |---|---|
+| **Web live (Vercel)** | https://capstone-jatahku.vercel.app/ |
 | Repositori GitHub | https://github.com/adindaardhiantyy/capstone-jatahku |
-| Demo online (GitHub Pages) | https://adindaardhiantyy.github.io/capstone-jatahku/ |
+| Pull Request Modul 8 | [#3 — data dinamis, filter, form, dan UX states](https://github.com/adindaardhiantyy/capstone-jatahku/pull/3) |
 | Desain Figma (Modul 5) | [Tugas4_Kelompok8_JatahKu](https://www.figma.com/design/HeYj5b4cEEOVHmXkCbNsgl/Tugas4_Kelompok8_JatahKu?node-id=0-1) |
-| PRD | [PRD.md](PRD.md) · versi PDF: [docs/PRD_Kelompok8_JatahKu.pdf](docs/PRD_Kelompok8_JatahKu.pdf) |
+| PRD | [PRD.md](PRD.md) |
+| Dokumentasi Modul 8 (PDF) | [docs/Dokumentasi_Modul8_Kelompok8_JatahKu.pdf](docs/Dokumentasi_Modul8_Kelompok8_JatahKu.pdf) |
 | Log prompt AI lengkap | [docs/prompt-log.md](docs/prompt-log.md) |
+
+**Akun demo:** username `admin`, password `admin123`.
 
 ## Profil Kelompok & Pembagian Peran
 
@@ -24,7 +28,56 @@ Repositori ini berisi **prototipe web interaktif (Modul 7)** yang dibangun dari 
 | Adinda Dewi Ardhianti | PIC 1 - Repo Maintainer & Scope Author | @adindaardhiantyy |
 | Fadhillah Rizqia Arfin | PIC 2 - Tech Lead & Documentation | @Fadhillahrizqia |
 
-## Fitur Prototipe
+## Modul 8 — Data Dinamis & Logika Aplikasi
+
+### Sumber Data & Layanan Form
+
+| Bagian | Yang dipakai |
+|---|---|
+| Sumber data | **Supabase** (database PostgreSQL), diakses dari browser lewat library `@supabase/supabase-js` |
+| Layanan form | Form Catat, Edit, dan Atur Limit langsung menyimpan ke tabel Supabase (insert, update, upsert). Tombol Hapus menghapus baris di tabel yang sama |
+| Login & akun | Tetap memakai `localStorage` seperti Modul 7, karena brief Modul 8 tidak meminta login sungguhan. Setiap pengeluaran menyimpan `user_id` pemilik akun |
+| Hosting | **Vercel**, otomatis build ulang setiap ada perubahan di branch `main` |
+
+Data disimpan di dua tabel. Skema lengkapnya ada di [docs/supabase.sql](docs/supabase.sql).
+
+| Tabel | Kolom | Isi |
+|---|---|---|
+| `transactions` | id, user_id, name, amount, category, date, created_at | Pengeluaran per pengguna |
+| `limits` | user_id, month, amount | Limit pengeluaran per bulan (`YYYY-MM`) |
+
+### Fitur Modul 8
+
+1. **Data dinamis.** Kartu transaksi ditulis sekali (`createTransactionCard`) lalu di-loop dengan `.map()` dari data Supabase. Ringkasan di Beranda dan Riwayat dihitung dari data yang sama.
+2. **Pencarian + filter kategori.** Kolom cari dan tombol kategori (Semua, Makanan, Transportasi, dan seterusnya) di Riwayat langsung menyaring daftar dan bisa dipakai bersamaan.
+3. **Form + validasi + sanitasi.** Kolom kosong ditolak, nominal harus angka bulat 1 sampai 1.000.000.000, nama dibersihkan dari spasi berlebih, dan pesan error muncul tepat di bawah kolom yang salah.
+4. **Tombol terkunci saat mengirim.** Tombol berubah jadi "Menyimpan..." atau "Menghapus..." supaya data tidak terkirim dua kali.
+5. **UX states:**
+   - **Loading:** skeleton berdenyut di Riwayat, Beranda, Detail, Edit, dan Atur Limit.
+   - **Empty:** pesan "Yah, pengeluaran ... tidak ditemukan" dengan tombol **Reset pencarian**.
+   - **Error:** pesan "Gagal memuat data" dengan tombol **Coba lagi ↻** (ditangani dengan `try/catch`).
+   - **Toast:** notifikasi hijau saat berhasil dan merah saat gagal, menggantikan `alert()`.
+
+### Panduan Mencoba untuk Mentor
+
+Buka https://capstone-jatahku.vercel.app/pages/login.html, lalu login dengan `admin` / `admin123`.
+
+| Halaman | Yang bisa dicoba |
+|---|---|
+| Riwayat Pengeluaran | Ketik "ojek" di kolom cari, klik tombol kategori, lalu gabungkan keduanya sampai hasilnya kosong dan klik **Reset pencarian** |
+| Catat Pengeluaran | Klik Simpan dengan form kosong untuk melihat pesan error. Isi nominal `2.5`, lalu isi dengan benar dan simpan: tombol berubah "Menyimpan...", muncul toast, dan data tampil di Riwayat |
+| Detail → Edit → Hapus | Buka salah satu transaksi, ubah nominalnya, lalu hapus lewat pop-up konfirmasi |
+| Atur Limit | Ubah limit bulan ini, lalu cek Sisa Saldo di Beranda |
+| Loading & error | Di Chrome DevTools, tab **Network**, pilih "Slow 4G" untuk melihat skeleton, atau "Offline" lalu refresh Riwayat untuk melihat pesan error dan tombol Coba lagi |
+
+### Keamanan Kunci API
+
+- URL dan kunci Supabase dibaca dari file `.env.local` lewat `import.meta.env` (Vite). File ini masuk `.gitignore`, jadi tidak ikut ter-upload ke GitHub.
+- Repositori hanya berisi [`.env.example`](.env.example) yang berisi nama variabel tanpa nilai.
+- Di Vercel, nilai yang sama diisi lewat **Settings → Environment Variables**.
+- Kunci yang dipakai di browser hanya **publishable/anon key**, yang memang dirancang untuk sisi klien dan dibatasi oleh Row Level Security (RLS). Kunci `service_role` tidak pernah dipakai di kode.
+
+## Fitur Aplikasi
 
 Semua 12 frame Figma sudah diimplementasikan menjadi 10 halaman web dan 2 interaksi:
 
@@ -34,36 +87,53 @@ Semua 12 frame Figma sudah diimplementasikan menjadi 10 halaman web dan 2 intera
 - **Atur Limit:** menentukan batas pengeluaran per bulan.
 - **Profile:** mengubah nama pengguna.
 
-Interaksi dinamis yang tersedia:
+Interaksi dinamis dari Modul 7:
 
 1. **Validasi form** di Login (frame Error Page), Register, Catat, Edit, Atur Limit, dan Profile.
 2. **Menu hamburger** yang bisa dibuka-tutup di layar mobile.
 3. **Pencarian** di Riwayat Pengeluaran yang langsung menyaring daftar transaksi.
 4. **Pop-up modal Konfirmasi Hapus** (frame 06 - Konfirmasi Hapus).
 
-Data akun, pengeluaran, dan limit disimpan di `localStorage` browser, jadi perubahan langsung terlihat di semua halaman dan tetap ada setelah halaman di-refresh.
+Di Modul 7 semua data disimpan di `localStorage`. Sejak Modul 8, data pengeluaran dan limit disimpan di Supabase, sedangkan akun dan sesi login tetap di `localStorage`.
 
 ## Cara Menjalankan Proyek
 
-Proyek ini memakai HTML, CSS, dan JavaScript murni, jadi tidak perlu instalasi apa pun.
+Sejak Modul 8, proyek memakai **Vite**, jadi `index.html` tidak bisa lagi dibuka langsung dari folder. Butuh **Node.js** versi 20.19 atau lebih baru.
 
-1. Clone repositori, atau unduh lewat tombol **Code → Download ZIP** lalu ekstrak.
+1. Clone repositori, lalu masuk ke foldernya.
    ```bash
    git clone https://github.com/adindaardhiantyy/capstone-jatahku.git
+   cd capstone-jatahku
    ```
-2. Buka file `index.html` di browser (Chrome, Edge, atau Firefox). Bisa juga memakai ekstensi **Live Server** di VS Code: klik kanan `index.html` → **Open with Live Server**.
-3. Masuk dengan **akun demo**:
-   - Username: `admin`
-   - Password: `admin123`
+2. Pasang dependensi.
+   ```bash
+   npm install
+   ```
+3. Siapkan database Supabase:
+   - Buat project di [supabase.com](https://supabase.com).
+   - Jalankan isi [docs/supabase.sql](docs/supabase.sql) di **SQL Editor**.
+4. Salin `.env.example` menjadi `.env.local`, lalu isi dengan Project URL dan publishable/anon key dari tombol **Connect** di dashboard Supabase.
+   ```text
+   VITE_SUPABASE_URL=https://xxxx.supabase.co
+   VITE_SUPABASE_ANON_KEY=sb_publishable_xxxx
+   ```
+5. Jalankan server pengembangan, lalu buka http://localhost:5173.
+   ```bash
+   npm run dev
+   ```
+6. Masuk dengan **akun demo** (`admin` / `admin123`), atau buat akun baru lewat tombol **Mulai Sekarang** di Home.
 
-   Atau buat akun baru lewat tombol **Mulai Sekarang** di Home.
-4. Untuk menghapus semua data dan mulai dari awal, buka Console browser (**Ctrl + Shift + J**) lalu jalankan `localStorage.clear()`.
+Untuk membuat versi produksi, jalankan `npm run build`. Hasilnya ada di folder `dist/`, dan bisa dicek dengan `npm run preview`.
 
 ## Tech Stack
 
 - **HTML5** semantik (`header`, `nav`, `main`, `section`, `aside`) dan `role="dialog"` untuk pop-up.
 - **CSS3** murni dengan pendekatan **BEM**, design tokens sebagai CSS variables (diambil dari PRD Bagian 3.2), dan breakpoint 768px, 960px, serta 1200px.
-- **JavaScript ES6+** tanpa framework, dengan penyimpanan data di `localStorage`.
+- **JavaScript ES6+** (ES module) tanpa framework.
+- **Vite** sebagai build tool dan pembaca file `.env.local`.
+- **Supabase** (PostgreSQL + `@supabase/supabase-js`) sebagai database.
+- **Toast** buatan sendiri (`js/toast.js`). Sonner dan Hot-Toast tidak dipakai karena khusus React.
+- **Vercel** untuk hosting.
 - Font **Inter** dan **Raleway** dari Google Fonts, sesuai Figma.
 
 ## Struktur Repositori
@@ -75,21 +145,27 @@ capstone-jatahku/
 │   ├── login.html          ← Login Page + Error Page (state validasi)
 │   ├── register.html       ← Register Page
 │   ├── beranda.html        ← 01 - Beranda JatahKu
-│   ├── riwayat.html        ← 02 - Riwayat Pengeluaran
+│   ├── riwayat.html        ← 02 - Riwayat Pengeluaran (cari + filter kategori)
 │   ├── catat.html          ← 03 - Catat Pengeluaran
 │   ├── detail.html         ← 04 - Detail Pengeluaran + 06 - Konfirmasi Hapus (modal)
 │   ├── edit.html           ← 05 - Edit Pengeluaran
 │   ├── atur-limit.html     ← Atur Limit Page
 │   └── profile.html        ← Profile Page
 ├── css/
-│   └── style.css           ← design tokens, komponen, dan layout semua halaman
+│   └── style.css           ← design tokens, komponen, layout, skeleton, toast
 ├── js/
-│   ├── storage.js          ← simpan & ambil data dari localStorage
+│   ├── supabase.js         ← koneksi Supabase (dibaca dari .env.local)
+│   ├── storage.js          ← akun (localStorage) + pengeluaran & limit (Supabase)
+│   ├── toast.js            ← notifikasi toast
 │   └── main.js             ← interaksi tiap halaman
 ├── assets/
 ├── docs/
-│   ├── prompt-log.md       ← log prompt AI & perbaikan manual
-│   └── PRD_Kelompok8_JatahKu.pdf
+│   ├── prompt-log.md       ← log prompt AI & perbaikan manual (Modul 7–8)
+│   ├── supabase.sql        ← skema tabel & data contoh Supabase
+│   └── Dokumentasi_Modul8_Kelompok8_JatahKu.pdf
+├── .env.example            ← contoh isi .env.local (tanpa nilai)
+├── package.json
+├── vite.config.js          ← daftar 10 halaman untuk build
 ├── PRD.md
 └── README.md
 ```
@@ -103,7 +179,28 @@ capstone-jatahku/
 
 ## Log Prompt AI & Perbaikan Manual
 
-Prototipe dibangun dengan bantuan **Claude** yang terhubung ke file **Figma** untuk membaca ukuran, warna, dan font tiap frame. Hasilnya lalu dicek di browser dan disesuaikan. Log lengkapnya ada di [docs/prompt-log.md](docs/prompt-log.md).
+Aplikasi dibangun dengan bantuan **Claude**. Di Modul 7, Claude terhubung ke file **Figma** untuk membaca ukuran, warna, dan font tiap frame. Setiap hasil dicek di browser dan disesuaikan. Log lengkapnya ada di [docs/prompt-log.md](docs/prompt-log.md).
+
+### Modul 8
+
+| No | Bagian | Contoh prompt |
+|---|---|---|
+| 1 | Vite & .env | "Pertahankan seluruh class styling di css/style.css dan struktur HTML yang sudah ada. Pasang Vite di proyek HTML/CSS/JS biasa ini tanpa mengubah tampilan ... tambahkan .env.local dan dist/ ke .gitignore dan buat .env.example." |
+| 2 | Data dari Supabase | "Pindahkan data pengeluaran dan limit bulanan dari localStorage ke Supabase (tabel transactions dan limits). Koneksi dibaca dari .env.local lewat import.meta.env dan dipisah di js/supabase.js. Login tetap pakai localStorage." |
+| 3 | Filter kategori + Reset | "Tambahkan tombol filter kategori di halaman Riwayat yang bisa digabung dengan pencarian, dan empty state dengan tombol Reset kalau hasilnya kosong." |
+| 4 | Skeleton & error state | "Tambahkan skeleton loading berdenyut selama data dimuat. Kalau data gagal diambil, tangani dengan try/catch dan tampilkan pesan 'Gagal memuat data' dengan tombol 'Coba lagi'." |
+| 5 | Toast & tombol terkunci | "Ganti banner notifikasi hijau dengan toast. Saat form dikirim, kunci tombolnya dan ubah jadi 'Menyimpan...'. Kalau gagal, tampilkan toast merah dan jangan hapus isian form." |
+| 6 | Validasi nominal | "Pastikan nominal pengeluaran dan limit harus angka bulat 1 sampai 1.000.000.000, dan bersihkan spasi berlebih di nama pengeluaran sebelum disimpan." |
+
+**Ringkasan perbaikan manual Modul 8:**
+
+- Halaman di folder `pages/` awalnya tidak ikut ter-build oleh Vite, jadi semua 10 file HTML didaftarkan di `vite.config.js`.
+- Data contoh otomatis dari Modul 7 dihapus karena akan tersimpan dobel di setiap browser baru, diganti data awal lewat SQL Editor Supabase.
+- Nominal 2,5 dan 1e3 masih lolos karena form memakai `novalidate`, jadi pengecekan angka bulat ditambahkan di JavaScript.
+- Sonner/Hot-Toast khusus React, jadi toast dibuat sendiri dan diletakkan di bawah header supaya tidak menutupi tombol Simpan di HP.
+- Skeleton di halaman Detail dilebarkan selebar kotak isian supaya mirip tampilan aslinya.
+
+### Modul 7
 
 | No | Bagian | Contoh prompt |
 |---|---|---|
@@ -116,7 +213,7 @@ Prototipe dibangun dengan bantuan **Claude** yang terhubung ke file **Figma** un
 | 7 | Detail + Edit + Hapus | "Buatkan halaman Detail dan Edit Pengeluaran dari Figma. Frame 06 - Konfirmasi Hapus dijadikan pop-up modal di halaman Detail. Data diambil dan diubah lewat localStorage." |
 | 8 | Atur Limit + Profile | "Buatkan halaman Atur Limit dan Profile dari Figma. Limit disimpan per bulan di localStorage dan memengaruhi Sisa Saldo, nama di Profile bisa diubah." |
 
-**Ringkasan perbaikan manual:**
+**Ringkasan perbaikan manual Modul 7:**
 
 - Teks "Not registered?" di Figma berwarna putih (tidak terlihat), diubah jadi abu-abu; "Forget Password?" diseragamkan jadi "Forgot Password?".
 - Checkbox Register dibuat putih saat belum dicentang dan hitam bertanda centang saat dipilih.
@@ -130,4 +227,5 @@ Prototipe dibangun dengan bantuan **Claude** yang terhubung ke file **Figma** un
 
 1. Modul 5–6 (dokumen PRD) dikerjakan berdua lewat branch terpisah dan Pull Request dengan review dari rekan tim.
 2. Modul 7 (implementasi kode) dikerjakan di branch `main` dengan commit kecil per halaman, supaya setiap tahap tercatat.
-3. Semua commit memakai standar Conventional Commits: `feat:`, `fix:`, `docs:`, dan `chore:`.
+3. Modul 8 dikerjakan di branch `feat/dynamic-data` dengan satu commit per bagian (Vite, Supabase, filter, UX states, toast, validasi), lalu digabung ke `main` lewat [Pull Request #3](https://github.com/adindaardhiantyy/capstone-jatahku/pull/3).
+4. Semua commit memakai standar Conventional Commits: `feat:`, `fix:`, `docs:`, dan `chore:`.
