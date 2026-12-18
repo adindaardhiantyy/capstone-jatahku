@@ -310,7 +310,12 @@ import { showToast } from './toast.js';
         remaining.classList.toggle('text-warning', summary.remaining < 0);
 
         if (summary.limit > 0) {
-          allowance.textContent = `Jatah bulan ini: ${JatahKuStore.formatRupiah(summary.limit)}`;
+          // Tautan "Ubah limit" di samping jatah, supaya angka di panel tidak jadi dead click (Issue #6)
+          const editLimit = document.createElement('a');
+          editLimit.href = 'atur-limit.html';
+          editLimit.textContent = 'Ubah limit';
+          allowance.textContent = `Jatah bulan ini: ${JatahKuStore.formatRupiah(summary.limit)} · `;
+          allowance.append(editLimit);
         } else {
           allowance.innerHTML = 'Jatah bulan ini belum diatur. <a href="atur-limit.html">Atur sekarang</a>';
         }
@@ -455,7 +460,10 @@ import { showToast } from './toast.js';
       const unlock = lockButton(submit, 'Menyimpan...');
       try {
         await JatahKuStore.addTransaction(readExpenseForm(form));
-        window.location.href = 'riwayat.html?status=tersimpan';
+        // replace(): halaman form tidak masuk riwayat browser, jadi tombol Back
+        // tidak membuka lagi form yang sudah terkirim dan data tidak tersimpan dobel (Issue #5).
+        form.reset();
+        window.location.replace('riwayat.html?status=tersimpan');
       } catch (error) {
         showSaveError('Pengeluaran belum tersimpan.', error);
         unlock();
@@ -734,7 +742,8 @@ import { showToast } from './toast.js';
       const unlock = lockButton(confirmDelete, 'Menghapus...');
       try {
         await JatahKuStore.deleteTransaction(item.id);
-        window.location.href = 'riwayat.html?status=terhapus';
+        // replace(): halaman detail pengeluaran yang sudah dihapus tidak bisa dibuka lagi lewat Back
+        window.location.replace('riwayat.html?status=terhapus');
       } catch (error) {
         showSaveError('Pengeluaran belum terhapus.', error);
         unlock();
@@ -791,7 +800,8 @@ import { showToast } from './toast.js';
       const unlock = lockButton(submit, 'Menyimpan...');
       try {
         await JatahKuStore.updateTransaction(item.id, readExpenseForm(form));
-        window.location.href = `${detailUrl}&status=diperbarui`;
+        // replace(): tombol Back tidak membuka lagi form edit yang sudah terkirim (Issue #5)
+        window.location.replace(`${detailUrl}&status=diperbarui`);
       } catch (error) {
         showSaveError('Perubahan belum tersimpan.', error);
         unlock();

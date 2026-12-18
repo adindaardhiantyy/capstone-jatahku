@@ -76,11 +76,13 @@
           <p class="summary-card__label">Jumlah Transaksi</p>
           <p class="summary-card__value" data-summary="count">0 Transaksi</p>
         </div>
-        <div class="summary-card summary-card--warning">
+        <!-- Kotak Sisa Saldo bisa diklik menuju Atur Limit (Modul 9, Issue #6) -->
+        <a href="atur-limit.html" class="summary-card summary-card--warning summary-card--link">
           <p class="summary-card__label">Sisa Saldo</p>
           <p class="summary-card__value" data-summary="remaining">Rp0</p>
           <p class="summary-card__caption" data-summary="limit">Total limit bulan ini</p>
-        </div>
+          <span class="summary-card__action">Ubah limit &rarr;</span>
+        </a>
       </aside>
     </div>
   </main>
