@@ -2082,3 +2082,13 @@ span.skeleton {
     animation: none;
   }
 }
+
+/* 12. MODUL 9 — perbaikan hasil usability testing */
+
+/* Issue #4: pintasan Lihat Riwayat & Atur Limit di bawah tombol Catat Pengeluaran */
+.hero__panel-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-md);
+  margin-top: var(--space-12);
+}
