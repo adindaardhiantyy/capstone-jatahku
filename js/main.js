@@ -310,7 +310,12 @@ import { showToast } from './toast.js';
         remaining.classList.toggle('text-warning', summary.remaining < 0);
 
         if (summary.limit > 0) {
-          allowance.textContent = `Jatah bulan ini: ${JatahKuStore.formatRupiah(summary.limit)}`;
+          // Tautan "Ubah limit" di samping jatah, supaya angka di panel tidak jadi dead click (Issue #6)
+          const editLimit = document.createElement('a');
+          editLimit.href = 'atur-limit.html';
+          editLimit.textContent = 'Ubah limit';
+          allowance.textContent = `Jatah bulan ini: ${JatahKuStore.formatRupiah(summary.limit)} · `;
+          allowance.append(editLimit);
         } else {
           allowance.innerHTML = 'Jatah bulan ini belum diatur. <a href="atur-limit.html">Atur sekarang</a>';
         }
