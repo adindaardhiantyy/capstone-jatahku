@@ -2,7 +2,7 @@
 
 JatahKu adalah aplikasi web manajemen keuangan pribadi yang membantu pengguna mengatur jatah bulanan, mengontrol batas (limit) pengeluaran, dan memantau riwayat transaksi secara real-time.
 
-Repositori ini berisi aplikasi web JatahKu yang dibangun dari desain Figma Modul 5. Di **Modul 7** aplikasi dibuat sebagai prototipe interaktif, lalu di **Modul 8** dikembangkan menjadi aplikasi dua arah: data diambil dan disimpan di database **Supabase**, dengan pencarian, filter, validasi form, dan respons visual saat loading, kosong, atau gagal.
+Repositori ini berisi aplikasi web JatahKu yang dibangun dari desain Figma Modul 5. Di **Modul 7** aplikasi dibuat sebagai prototipe interaktif, lalu di **Modul 8** dikembangkan menjadi aplikasi dua arah: data diambil dan disimpan di database **Supabase**, dengan pencarian, filter, validasi form, dan respons visual saat loading, kosong, atau gagal. Di **Modul 9** web live diuji ke pengguna nyata dengan **Microsoft Clarity**, lalu tiga masalah terpenting diperbaiki lewat Pull Request.
 
 ## Tautan Penting
 
@@ -10,6 +10,9 @@ Repositori ini berisi aplikasi web JatahKu yang dibangun dari desain Figma Modul
 |---|---|
 | **Web live (Vercel)** | https://capstone-jatahku.vercel.app/ |
 | Repositori GitHub | https://github.com/adindaardhiantyy/capstone-jatahku |
+| GitHub Issues Modul 9 | [#4](https://github.com/adindaardhiantyy/capstone-jatahku/issues/4), [#5](https://github.com/adindaardhiantyy/capstone-jatahku/issues/5), [#6](https://github.com/adindaardhiantyy/capstone-jatahku/issues/6) |
+| Pull Request Modul 9 | [#7 — perbaikan hasil usability testing](https://github.com/adindaardhiantyy/capstone-jatahku/pull/7) |
+| Dokumentasi Modul 9 (PDF) | [docs/Dokumentasi_Modul9_Kelompok8_JatahKu.pdf](docs/Dokumentasi_Modul9_Kelompok8_JatahKu.pdf) |
 | Pull Request Modul 8 | [#3 — data dinamis, filter, form, dan UX states](https://github.com/adindaardhiantyy/capstone-jatahku/pull/3) |
 | Desain Figma (Modul 5) | [Tugas4_Kelompok8_JatahKu](https://www.figma.com/design/HeYj5b4cEEOVHmXkCbNsgl/Tugas4_Kelompok8_JatahKu?node-id=0-1) |
 | PRD | [PRD.md](PRD.md) |
@@ -27,6 +30,109 @@ Repositori ini berisi aplikasi web JatahKu yang dibangun dari desain Figma Modul
 |---|---|---|
 | Adinda Dewi Ardhianti | PIC 1 - Repo Maintainer & Scope Author | @adindaardhiantyy |
 | Fadhillah Rizqia Arfin | PIC 2 - Tech Lead & Documentation | @Fadhillahrizqia |
+
+## Modul 9 — Usability Testing & Sprint Perbaikan
+
+JatahKu diuji ke **4 penguji di luar Kelompok 8** pada 17–18 Desember 2026, dan sesi **3 penguji terekam** Microsoft Clarity. Tiga masalah terpenting dicatat sebagai GitHub Issues [#4](https://github.com/adindaardhiantyy/capstone-jatahku/issues/4), [#5](https://github.com/adindaardhiantyy/capstone-jatahku/issues/5), dan [#6](https://github.com/adindaardhiantyy/capstone-jatahku/issues/6), lalu diperbaiki lewat [Pull Request #7](https://github.com/adindaardhiantyy/capstone-jatahku/pull/7) dari branch `fix/usability-iteration`.
+
+### 1. Tracker: Microsoft Clarity
+
+- Script Clarity dipasang di `js/main.js`, jadi ikut termuat di semua 10 halaman web live.
+- Clarity merekam klik, scroll, dan perpindahan halaman, lalu menandai *dead click* dan *quick back*. Clarity tidak merekam suara.
+
+![Dashboard Microsoft Clarity JatahKu](docs/modul9/clarity-dashboard.png)
+
+*Dashboard Clarity untuk 3 hari terakhir, diambil 18 Desember 2026 siang: 16 sesi dari 14 pengguna, dead click 6,25% (1 sesi), quick back 31,25% (5 sesi), dan rage click 0%. Angka ini juga mencakup sesi selain penguji, misalnya sesi tim sendiri.*
+
+### 2. Skenario Tugas
+
+Penguji membuka web live sendiri tanpa didampingi dan tanpa diberi tahu letak tombolnya. Setiap tugas dibaca dari Google Form, dan setelah selesai penguji langsung mengisi hasil, jawaban, skor SEQ, dan alasannya di form yang sama. Semua penguji memakai akun demo `admin`.
+
+| Tugas | Jenis | Perintah ke penguji | Dianggap berhasil jika |
+|---|---|---|---|
+| 1 | Eksplorasi & Pencarian | "Cari pengeluaran yang bernama ojek, lalu tulis nominal dan tanggalnya." | Menemukan *Ojek ke kampus* Rp15.000 |
+| 2 | Interaksi Detail / Filter | "Ubah batas pengeluaran bulan ini menjadi Rp3.000.000, lalu lihat berapa sisa saldomu." | Limit tersimpan Rp3.000.000 dan Sisa Saldo terbaca |
+| 3 | Input Formulir Utama | "Catat pengeluaran baru: Kopi susu, Rp18.000, kategori Makanan, tanggal hari ini. Lanjutkan sampai kamu yakin datanya tersimpan." | Muncul notifikasi "Pengeluaran berhasil disimpan." dan data tampil di Riwayat |
+
+### 3. Profil Penguji
+
+| Kode | Nama panggilan | Usia | Status | Kebiasaan mencatat pengeluaran | Perangkat | Rekaman Clarity |
+|---|---|---|---|---|---|---|
+| P1 | Dimas | 21–23 | Mahasiswa | Pernah mencoba, tidak rutin | Laptop/PC | Tidak terekam |
+| P2 | J | 24–30 | Lainnya | Belum pernah | HP Android | 18 Des, 12.22, durasi 4:42 |
+| P3 | Satria | Di atas 30 | Pekerja | Belum pernah | HP Android | 18 Des, 12.33, durasi 6:50 |
+| P4 | Syahrul | 21–23 | Mahasiswa | Kadang-kadang | HP Android (tercatat PC di Clarity) | 18 Des, 16.17, durasi 9:02 |
+
+### 4. Hasil Metrik
+
+| Tugas | Keberhasilan | Rata-rata waktu | Rata-rata SEQ (1–7) |
+|---|---|---|---|
+| 1. Cari ojek | 50% | 16,7 detik | 5,75 |
+| 2. Ubah limit | 50% | 61 detik | 7,00 |
+| 3. Catat kopi susu | 83,3% | 33,3 detik | 7,00 |
+
+Rincian per penguji, dengan format *status · waktu · SEQ*:
+
+| Penguji | Tugas 1 | Tugas 2 | Tugas 3 |
+|---|---|---|---|
+| P1 Dimas | – · – · 5 | – · – · 7 | – · – · 7 |
+| P2 J | 100% · 11 dtk · 7 | 50% · 56 dtk · 7 | 100% · 25 dtk · 7 |
+| P3 Satria | 50% · 14 dtk · **4** | 50% · 25 dtk · 7 | 100% · 23 dtk · 7 |
+| P4 Syahrul | 0% · 25 dtk · 7 | 50% · 102 dtk · 7 | 50% · 52 dtk · 7 |
+
+**Cara menghitung**
+
+- **Status** dinilai dari rekaman Clarity, bukan dari jawaban penguji: 100% jika berhasil mulus, 50% jika sempat nyasar, dan 0% jika gagal.
+- **Waktu** diambil dari panel Events Clarity. Hitungan dimulai saat penguji kembali ke JatahKu setelah membaca tugas (*Page visible*) dan berhenti saat penguji terakhir kali pindah ke form sebelum tugas berikutnya (*Page hidden*).
+- **SEQ** diambil dari Google Form. Rata-rata SEQ memakai 4 penguji, sedangkan keberhasilan dan waktu memakai 3 penguji yang terekam.
+
+**Alasan skor rendah dan komentar penguji**
+
+| Penguji | Tugas | SEQ | Alasan / komentar (kata-kata penguji) |
+|---|---|---|---|
+| Satria | 1 | **4** | "Yaitu di web ada langsung menu buat riwayat cari nya, cuman harus dicari lewat riwayat pengeluaran dulu baru menu cari ada" |
+| Satria | Bagian paling membingungkan | – | "Bagian cari karena harus lewat riwayat, jadi sempet check satu satu dulu" |
+| Dimas | 1 | 5 | "UI dan alur UX nya Clanky tapi cukup mudah di gunakan" |
+| Dimas | Saran | – | Beranda setelah login masih terasa seperti halaman promosi (tombol Mulai Sekarang dan penjelasan fitur), dan tombol Logout terlalu besar |
+
+Tugas 2 diberi SEQ 7 oleh semua penguji, tetapi rekaman Clarity menunjukkan tidak ada satu pun yang lancar. Selisih antara rasa mudah dan perilaku sebenarnya ini menjadi alasan keberhasilan dinilai dari rekaman.
+
+### 5. Audit Temuan & GitHub Issues
+
+| Issue | Label | Masalah | Bukti utama dari Clarity |
+|---|---|---|---|
+| [#4](https://github.com/adindaardhiantyy/capstone-jatahku/issues/4) | 🔴 `kritis/mayor` | Jalan ke Riwayat dan Atur Limit dari Beranda tidak jelas, penguji salah masuk ke Catat | Satria membuka Catat dulu di Tugas 1 (00:23) dan Tugas 2 (02:26). Syahrul gagal Tugas 1 karena membuat pengeluaran baru, bukan mencari. Satria memberi SEQ 4 |
+| [#5](https://github.com/adindaardhiantyy/capstone-jatahku/issues/5) | 🟡 `minor` | Data pengeluaran bisa tersimpan dobel setelah menekan tombol Back browser | Syahrul menyimpan Kopi Susu di 03:37, kembali ke form lewat Back, lalu menyimpan lagi di 03:55 |
+| [#6](https://github.com/adindaardhiantyy/capstone-jatahku/issues/6) | 🟡 `minor` | Kotak Sisa Saldo terlihat bisa diklik, tetapi tidak bisa dipakai untuk mengubah limit | J dua kali mengalami dead click di kotak Sisa Saldo halaman Riwayat (02:08–02:09). Syahrul juga dead click di Beranda (02:39) |
+
+Klasifikasi mengikuti brief: 🔴 jika tugas gagal atau SEQ ≤ 4, 🟡 jika penguji bingung sebentar tetapi tugas tetap selesai, dan ⚪ untuk masalah visual kecil. Masukan Dimas tentang tampilan Beranda (⚪ kosmetik), serta permintaan fitur dari J (perbandingan pengeluaran bulanan dan tahunan) dan Satria (limit otomatis untuk bulan berikutnya), dicatat untuk iterasi berikutnya.
+
+### 6. Sprint Perbaikan via Pull Request
+
+Perbaikan kode dikerjakan dengan bantuan asisten AI (Claude) di branch `fix/usability-iteration`, satu commit per Issue. Warna, font, dan komponen tetap memakai design token dan class yang sudah ada.
+
+| Issue | Perbaikan | File |
+|---|---|---|
+| #4 | Tombol pintas **Lihat Riwayat** dan **Atur Limit** di bawah tombol Catat Pengeluaran di Beranda, di HP maupun desktop | `pages/beranda.html`, `css/style.css` |
+| #5 | Setelah menyimpan, mengedit, atau menghapus, halaman berpindah dengan `window.location.replace()`, jadi tombol Back tidak membuka lagi form yang sudah terkirim | `js/main.js` |
+| #6 | Kotak Sisa Saldo di Riwayat menjadi tautan **Ubah limit →** ke Atur Limit, dan di Beranda ada tautan **Ubah limit** di samping jatah bulan ini | `pages/riwayat.html`, `js/main.js`, `css/style.css` |
+
+[Pull Request #7](https://github.com/adindaardhiantyy/capstone-jatahku/pull/7) memuat `Fixes #4`, `Fixes #5`, dan `Fixes #6`, dan digabung ke `main` pada 18 Desember 2026. Ketiga Issue tertutup otomatis, lalu Vercel memperbarui web live. Perbaikan dicek di build lokal pada lebar layar 1440 px dan 390 px, kemudian dicoba lagi di web live.
+
+### 7. Before vs After
+
+![Before vs after panel Beranda](docs/modul9/before-after-1-beranda.png)
+
+![Before vs after kotak Sisa Saldo di Riwayat](docs/modul9/before-after-2-riwayat.png)
+
+![Before vs after tombol Back setelah menyimpan](docs/modul9/before-after-3-tombol-back.png)
+
+### 8. Keterbatasan Pengujian
+
+- Pengujian berjalan tanpa pendamping, jadi *think-aloud* tidak terekam suaranya. Data kualitatif diambil dari alasan yang ditulis penguji di Google Form.
+- Sesi Dimas tidak terekam Clarity, kemungkinan karena diblokir ad blocker atau setelan browser. Karena itu hanya SEQ dan komentarnya yang dipakai.
+- Semua penguji memakai akun `admin` yang sama, sehingga limit dan daftar pengeluaran berubah dari satu penguji ke penguji berikutnya. Contohnya, limit sudah Rp3.000.000 sebelum Syahrul mulai Tugas 2.
+- Perangkat Syahrul tercatat PC di Clarity, padahal di form ia menulis HP.
 
 ## Modul 8 — Data Dinamis & Logika Aplikasi
 
@@ -82,7 +188,7 @@ Buka https://capstone-jatahku.vercel.app/pages/login.html, lalu login dengan `ad
 Semua 12 frame Figma sudah diimplementasikan menjadi 10 halaman web dan 2 interaksi:
 
 - **Home, Login, Register:** halaman awal dan akun pengguna.
-- **Beranda:** ringkasan Sisa Saldo, jatah bulan ini, dan Pengeluaran Bulan Ini yang dihitung dari data.
+- **Beranda:** ringkasan Sisa Saldo, jatah bulan ini, dan Pengeluaran Bulan Ini yang dihitung dari data, ditambah pintasan Lihat Riwayat dan Atur Limit (Modul 9).
 - **Catat, Riwayat, Detail, Edit Pengeluaran:** mencatat, melihat, mengubah, dan menghapus pengeluaran.
 - **Atur Limit:** menentukan batas pengeluaran per bulan.
 - **Profile:** mengubah nama pengguna.
@@ -162,7 +268,9 @@ capstone-jatahku/
 ├── docs/
 │   ├── prompt-log.md       ← log prompt AI & perbaikan manual (Modul 7–8)
 │   ├── supabase.sql        ← skema tabel & data contoh Supabase
-│   └── Dokumentasi_Modul8_Kelompok8_JatahKu.pdf
+│   ├── modul9/             ← screenshot Clarity & before vs after (Modul 9)
+│   ├── Dokumentasi_Modul8_Kelompok8_JatahKu.pdf
+│   └── Dokumentasi_Modul9_Kelompok8_JatahKu.pdf
 ├── .env.example            ← contoh isi .env.local (tanpa nilai)
 ├── package.json
 ├── vite.config.js          ← daftar 10 halaman untuk build
@@ -228,4 +336,5 @@ Aplikasi dibangun dengan bantuan **Claude**. Di Modul 7, Claude terhubung ke fil
 1. Modul 5–6 (dokumen PRD) dikerjakan berdua lewat branch terpisah dan Pull Request dengan review dari rekan tim.
 2. Modul 7 (implementasi kode) dikerjakan di branch `main` dengan commit kecil per halaman, supaya setiap tahap tercatat.
 3. Modul 8 dikerjakan di branch `feat/dynamic-data` dengan satu commit per bagian (Vite, Supabase, filter, UX states, toast, validasi), lalu digabung ke `main` lewat [Pull Request #3](https://github.com/adindaardhiantyy/capstone-jatahku/pull/3).
-4. Semua commit memakai standar Conventional Commits: `feat:`, `fix:`, `docs:`, dan `chore:`.
+4. Modul 9 dikerjakan di branch `fix/usability-iteration` dengan satu commit per Issue, lalu digabung ke `main` lewat [Pull Request #7](https://github.com/adindaardhiantyy/capstone-jatahku/pull/7) yang menutup Issue #4, #5, dan #6.
+5. Semua commit memakai standar Conventional Commits: `feat:`, `fix:`, `docs:`, dan `chore:`.
